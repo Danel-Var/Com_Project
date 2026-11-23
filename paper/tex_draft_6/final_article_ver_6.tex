@@ -1,0 +1,1239 @@
+\documentclass[journal]{IEEEtran}
+
+% ========================
+% Packages
+% ========================
+\usepackage[utf8]{inputenc}
+\usepackage{subcaption}
+\captionsetup[subfigure]{labelfont={sf,bf},textfont={sf}}
+\usepackage{bm}
+\usepackage{placeins}
+\usepackage{siunitx}
+\usepackage{comment}
+\usepackage{array}            % For the custom column type >{...}
+\usepackage{booktabs}         % For \toprule, \midrule, etc. (often works but can be optional)
+\usepackage{xcolor}           % CRITICAL: For \textcolor{...}{...}
+\usepackage{float}
+\usepackage{amsmath,amsfonts}
+\usepackage{algorithmic}
+\usepackage{cite}
+\usepackage{textcomp}
+\usepackage{array}
+\usepackage{textcomp}
+\usepackage{stfloats}
+\usepackage{url}
+\usepackage{verbatim}
+\usepackage{graphicx}
+\graphicspath{{../}}          % updated_figures/ sits next to this folder, so updated_figures/x resolves to ../updated_figures/x
+\usepackage{epstopdf}
+\epstopdfsetup{outdir=../updated_figures/}   % use the converted pdfs in ../updated_figures; restricted mode cannot convert ../ files, so after a new eps run there: miktex-epstopdf --filter < x.eps > x-eps-converted-to.pdf
+\usepackage{placeins}
+\usepackage{float}
+\usepackage{stfloats}
+\usepackage{afterpage}
+\usepackage{makecell}
+\usepackage[inkscapelatex=false]{svg}
+% \usepackage{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning}
+\usepackage{threeparttable}
+% \usepackage{nicematrix}     % unused, and fails on older MiKTeX ("Your LaTeX release is too old")
+\usepackage{balance}
+\usepackage{tabularx}
+\usepackage{relsize}
+\usepackage[export]{adjustbox} % Allows for 'valign' and easy scaling
+
+\hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\usepackage{balance}
+% \usepackage[utf8]{inputenc}
+% \usepackage{subcaption}
+% \usepackage{bm}
+% \usepackage{placeins}
+% \usepackage{siunitx}
+% \usepackage{comment}
+% \usepackage{array}            % For the custom column type >{...}
+% \usepackage{booktabs}         % For \toprule, \midrule, etc. (often works but can be optional)
+% \usepackage{xcolor}           % CRITICAL: For \textcolor{...}{...}
+% \usepackage{float}
+% \usepackage{amsmath,amsfonts}
+% \usepackage{algorithmic}
+% \usepackage{cite}
+% \usepackage{textcomp}
+% \usepackage{array}
+% \usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
+% \usepackage{textcomp}
+% \usepackage{stfloats}
+% \usepackage{url}
+% \usepackage{verbatim}
+% \usepackage{graphicx}
+% \usepackage{placeins}
+% \usepackage{float}
+% \usepackage{stfloats}
+% \usepackage{afterpage}
+% \usepackage{makecell}
+% \usepackage[inkscapelatex=false]{svg}
+% \usepackage{adjustbox}
+% \usepackage{tikz}
+% \usetikzlibrary{shapes.geometric, arrows, positioning}
+% \usepackage{threeparttable}
+% \usepackage{nicematrix}
+% \usepackage{balance}
+% \usepackage{tabularx}
+% \usepackage{relsize}
+% \usepackage[export]{adjustbox} % Allows for 'valign' and easy scaling
+
+% \hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
+% \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+%     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+% \usepackage{balance}
+
+% ========================
+% Title & Authors
+% ========================
+
+\title{Wind-Induced Pole Sway Mitigation Using H-MUSIC and Extended Kalman Filter for Backhaul Communication Links}
+\author{Dror~Matalon, Danel~Vardimon, Yuval~Ginzberg, Emanuel~Cohen}
+
+\begin{document}
+\maketitle
+
+% ================================
+% Abstract & Keywords & Navigation
+% ================================
+
+\begin{abstract}
+The exponential growth of millimeter-wave (mmWave) mobile networks relies on dense small-cell deployments, often mounted on flexible infrastructure such as lampposts. To overcome severe path loss, these backhaul systems utilize high-gain directional antennas with narrow beamwidths. Consequently, wind-induced pole sway causes critical beam misalignment and frequent link outages. Existing mitigation strategies, ranging from mechanical compensation and beam-broadening to standard, compliant discrete beam sweeping (e.g., 5G NR, IEEE 802.11ay), suffer from mechanical resonance, degraded link budgets, or prohibitive signaling overhead that interrupts data transmission. Data-driven machine learning models similarly struggle with environment-specific generalization. This paper proposes a proactive, physical-layer tracking solution tailored for hybrid phased-array architectures. We integrate high-resolution Direction of Arrival (DOA) estimation via the Hybrid Multiple Signal Classification (H-MUSIC) algorithm with an Extended Kalman Filter (EKF) for continuous, predictive state estimation. By leveraging a minimal L-shaped sub-array, the proposed method achieves precise 2D tracking while significantly reducing RF chain hardware complexity. According to the simulations, with the EKF the link outage probability becomes negligible (approximately zero), compared with about $14\%$ under DOA estimation fix alone. By predicting the sway between consecutive measurements, the EKF relaxes the required DOA estimation rate, and the approach corrects misalignments at the hardware level before protocol-level disruptions occur, thereby minimizing reliance on high-overhead network recovery procedures and ensuring highly stable mmWave connectivity.
+\end{abstract}
+
+\begin{IEEEkeywords}
+DOA, MUSIC, Kalman filter, Pole sway, quasi-sinusoidal, Backhaul communication.
+\end{IEEEkeywords}
+
+% ========================
+% Sections:
+%   - Introduction
+%   - problem description, our solution
+%   - Signals model and system description - Hybrid rray signals model
+%   - Movement model - Pole way model + coherenc time
+%   - Algorithm - H Music + EFK + algo flow
+%   - Complexity analysis - Algo multipications + timings
+%   - Simulations - graphs + results
+%   - Conclusion
+% ========================
+
+% ============
+% Introduction
+% ============
+
+\section{Introduction}
+
+\IEEEPARstart{T}{he} exponential growth in demand for high-throughput mobile communication, driven by an expanding ecosystem of connected devices, has necessitated a shift toward millimeter-wave (mmWave) frequencies. While the mmWave bands offer substantial bandwidth, they are characterized by severe over-the-air (OTA) attenuation. Overcoming this limitation requires the utilization of high-gain directional connectivity, typically achieved through phased-array systems, alongside the deployment of dense small-cell architectures \cite{hur2013millimeter}, \cite{Kokkoniemi}. Such small cells offer high throughput and improved coverage in urban centers. However, as the number of deployed small cells increases, so does the need for efficient backhaul communication between them and the core network.
+
+Currently, wireless backhaul links typically rely on massive masts that are less sensitive to mechanical sway \cite{veijalainen2014beam}. In contrast, to achieve dense urban coverage, small cells will increasingly be installed on simpler, less rigid infrastructure, such as lampposts and road signs. While wind-induced vibrations already cause alignment challenges in existing heavy infrastructure \cite{veijalainen2014beam}, the problem of pole sway will become significantly more prominent and disruptive on these simpler mounting structures \cite{hur2013millimeter}, \cite{7306534}. Despite its advantages, mmWave communication suffers from severe free-space path loss, atmospheric absorption, and rain attenuation. To overcome these losses and ensure reliable long-distance transmission, point-to-point backhaul systems rely on high-gain antennas. While these antennas successfully compensate for signal degradation, they produce extremely narrow beamwidths. Hence, even small physical movements of the communication poles or mounting structures carrying these arrays caused by wind, as illustrated in Fig. \ref{fig:problem_diagram}, can lead to beam misalignment, resulting in link outage \cite{fourati2021survey, hur2013millimeter, ericsson_sway_compensation_2023}.
+
+% Relating to nowdays pole sway solutions
+% Current solutions to the pole sway problem often rely on inertial sensors to track pole movement \cite{shim2014application, ericson_sway_compensation_antena}. We also reviewed solutions that rely on neural networks, such as the one described in \cite{burghal2019machine}. While offering good results after training, in the real world due to the varying environments between cells each cell require a deferent train data set. Hance, such solution might be impractical for extensive backhaul networks. In contrast, our proposed solution is generic and applicable to any environment.
+
+% Existing beam alignment and recovery solutions in millimeter-wave (mmWave) systems primarily operate at the network or medium access control (MAC) layers, relying on reactive mechanisms once a link failure is detected. In legacy standards such as IEEE 802.11ad/ay \cite{ieee80211ad, ieee80211ay}, beam refinement is achieved through the Beam Refinement Protocol (BRP), which necessitates significant signaling overhead via dedicated training fields. Similarly, current 5G New Radio (NR) standards, specifically 3GPP TS 38.214 \cite{3gpp38214}, employ beam management procedures based on periodic channel state information reference signal (CSI-RS) sweeps and beam failure recovery (BFR) protocols. While these standardized approaches are essential for initial link establishment, they often introduce substantial latency and architectural overhead when responding to structural displacements (such as wind-induced pole sway). In contrast, this work proposes a blind physical-layer tracking solution that integrates high-resolution angle estimation with an Extended Kalman Filter (EKF). Unlike standard-compliant methods that intervene only after signal degradation exceeds a threshold, our algorithm provides continuous, stable beam tracking without the need for constant reference signal overhead or increased network traffic. By maintaining alignment through predictive state estimation at the physical layer, the proposed method significantly reduces the probability of link failure, thereby minimizing the reliance on the costly and time-consuming recovery procedures inherent in current network-level standards.
+
+To mitigate the pole sway phenomenon in mmWave backhaul networks, several solutions have been proposed, ranging from mechanical hardware modifications to electronic beam steering and protocol-level beam training. In the mechanical domain, sway-compensating reflector antennas (SCAs) that dynamically adjust the antenna's beam direction \cite{Manholm_2025} were utilized with sensor-motor systems that measure and align mast tilt. In \cite{Wang}, gravity-driven mechanical compensation systems for automatic beam tracking were proposed. While effective for slow thermal deformations \cite{ericsson_sway_compensation_2023}, they struggle with response latency and may present mechanical resonance in strong winds, and require complex installations.
+
+
+\begin{figure*}[tbp]
+    \centering
+    \includegraphics[width=0.9\linewidth]{updated_figures/fig01_problem_diagram.pdf}
+    \caption{Backhaul misalignment problem with sway parameters.}
+    \label{fig:problem_diagram}
+\end{figure*}
+ 
+In the antenna design domain, beam-steering was accomplished in \cite{Ala-Laurinaho_2016}, using switched-beam lens antennas for dynamic redirection. This method faces challenges of high insertion loss and gain discrepancies between beams. Another approach that was suggested is adaptive beamwidth control, which utilizes particle filters to detect tracking errors and accordingly deactivates specific antenna elements to broaden the beamwidth during severe sways \cite{Chung_Kim_2021}. While allowing an operational link, the latter inherently sacrifices peak antenna gain to achieve a wider beam, temporarily degrades the link performance, and causes fluctuations in transmission capacity.
+
+Current commercial standards, such as IEEE 802.11ad \cite{Cordeiro_2013} and its evolution, IEEE 802.11ay \cite{chen2019millimeter}, rely on structured, discrete beamforming training, typically consisting of a sector-level sweep (SLS) for initial coarse alignment, followed by a beam refinement protocol (BRP) and subsequent tracking phases \cite{IEEE802_2024_10979691}. To accelerate this process, previous work has proposed adaptive subspace sampling using hierarchical beam codebooks, enabling rapid re-alignment of the optimal beam without exhaustive searching \cite{hur2013millimeter}. However, a primary drawback of these protocols remains the signaling overhead required to sweep through discrete predefined sectors, which interrupts continuous data transmission and degrades spectral efficiency. Similarly, current 5G New Radio (NR) standards, specifically 3GPP TS 38.214 \cite{ETSI_TS_138_214_V18_2_0}, employ beam management procedures based on periodic channel state information reference signal (CSI-RS) sweeps and beam failure recovery (BFR) protocols. While these approaches are essential for initial link establishment, they also exhibit a critical vulnerability with respect to the beam coherence time under wind-induced sway. As array sizes increase to meet backhaul gain requirements, beams become extremely narrow, causing the beam coherence time to decline to the order of milliseconds under strong wind conditions \cite{hur2013millimeter}. Consequently, existing solutions require constant and frequent discrete sounding and realignment to prevent link outages. Such a process consumes high communication overhead and may struggle to maintain a stable link during continuous, rapid pole vibrations.
+
+Finally, recent algorithmic advancements have explored machine learning (ML) approaches, utilizing recurrent neural networks with a long short-term memory (LSTM) architecture to predict and track the direction of arrival (DOA) in dynamic conditions \cite{burghal2019machine}. However, these data-driven models require extensive environment-specific training datasets. Because wind patterns and structural resonances vary between cell sites, an ML model trained for one pole may fail to generalize to another.
+
+% In contrast to previous works, we propose a proactive physical-layer tracking solution integrating high-resolution angle estimation with an extended Kalman filter (EKF). Unlike standard-compliant methods that intervene only after signal degradation exceeds a threshold, our algorithm provides continuous, stable beam tracking without the need for additional reference signal overhead or increased network traffic. By maintaining alignment through predictive state estimation at the physical layer, the proposed method significantly reduces the probability of link failure, thereby minimizing the reliance on the costly and time-consuming recovery procedures inherent in the discussed network-level standards.
+
+% In this work, we propose an alternative approach that combines a direction-of-arrival (DOA) algorithm with an extended Kalman filter (EKF) that fits a hybrid phased array for sway tracking. This method is simpler to implement then inertial sensors based solution since it involves no additional hardware and yet provides effective compensation for pole movement. The solution can be implemented using several sub-arrays (RF chains) which are part of the hybrid array.
+
+In contrast to reactive network-level standards that intervene only after signal degradation exceeds a defined threshold, we propose a proactive physical-layer tracking solution that integrates high-resolution DOA estimation via the hybrid multiple signal classification (H-MUSIC) \cite{7097001} algorithm with an extended Kalman filter (EKF) \cite{becker2024kalman}, \cite{la1995conditions}, \cite{la1996design}. This approach is designed for hybrid phased-array architectures, providing an optimal trade-off between hardware complexity and available degrees of freedom. By utilizing only a minimal portion of the large-scale array (a small L-shaped sub-array), we maintain sufficient spatial resolution for 2D tracking while significantly reducing the number of required RF chains and power-hungry ADCs. This configuration facilitates precise beam steering without the need for a mechanical system or moving parts. By operating directly on the sampled outputs of the tracking subarrays, the proposed method provides continuous, predictive state estimation: between consecutive H-MUSIC measurements, the beam is steered according to the DOA predicted by the oscillator motion model, which relaxes the required estimation rate. While standard-compliant procedures remain essential for initial link establishment and recovery from rare total outages, our proactive solution significantly reduces the probability of link failure and the frequency of misalignment. Consequently, it minimizes the reliance on costly, high-overhead network-level recovery procedures, ensuring more stable and efficient mmWave connectivity by addressing pole sway at the hardware level before it triggers a protocol-level disruption.
+
+
+
+% From an algorithmic and protocol perspective, current commercial standards such as IEEE 802.11ad and its evolution IEEE 802.11ay rely on structured, discrete beamforming training \cite{ieee80211ay}. This typically consists of a Sector Level Sweep (SLS) for initial coarse alignment, followed by a Beam Refinement Protocol (BRP) and subsequent beam tracking phases to maintain the link. To accelerate this alignment, researchers proposed adaptive subspace sampling using hierarchical beam codebooks, allowing the system to rapidly re-establish the optimal beam without exhaustive searching \cite{hur2013millimeter}. The primary drawback of standard protocols like 802.11ad/ay is the massive signaling overhead required to sweep through discrete predefined sectors, which interrupts continuous data transmission and degrades spectral efficiency. While the hierarchical codebook method proposed by Hur et al. reduces this search time compared to exhaustive sweeps, it exhibits a critical vulnerability regarding the beam coherence time under wind-induced sway \cite{hur2013millimeter}. As the array size increases to meet backhaul gain requirements, the beam becomes extremely narrow, causing the beam coherence time to plummet to the order of milliseconds under strong wind conditions. Consequently, this solution requires constant and frequent discrete sounding and realignment to prevent link outages. This heavy reliance on repetitive polling consumes substantial communication overhead and struggles to maintain a stable, uninterrupted link during continuous, rapid pole vibrations.
+
+
+
+
+
+% Paper structure
+The remainder of this paper is structured as follows. Section \ref{Signal model and system description} introduces the signal model and provides an overview of the proposed system. Section \ref{Pole Sway Model} describes the quasi-sinusoidal \cite{buonomo_quasi_sinusoidal_1985} pole motion model and examines the corresponding bound on link outage timing induced by this motion. In Section \ref{Algorithm}, we present the proposed approach and the associated algorithms, including H-MUSIC for DOA estimation and an EKF to enhance estimation accuracy while reducing the number of required H-MUSIC scans. Section \ref{Complexity} evaluates the computational complexity and runtime of the method under practical hardware constraints. Section \ref{Simulations} reports simulation results demonstrating the effectiveness of the approach and assessing its performance.    Finally, Section~\ref{sec:conclusion} summarizes the main conclusions of the paper.
+
+
+
+
+% ===================================
+% Signal model and system description
+% ===================================
+
+\section{Signal model and system description}\label{Signal model and system description}
+
+% Hybrid phased array signal model
+
+% A rectangular hybrid antenna array architecture is exploited in our system for backhaul communication as a compromise, in which each RF chain was connected to a distinct analog subarray.
+% $N_{rf}$ adjacent RF-chains for each axis are used for tracking  (Creating "L" shaped array) from the total array aperture. Each RF-chain is connected to an analog subarray with $N_{ant}$ antenna elements. Ideally, the signal received by the $k$th subarray with combining analog weights $\mathbf{w}_k$ that are set by analog phase shifters, and can be expressed as:
+
+\subsection{Signal Model}\label{Signal model}
+The system relies on a hybrid uniform rectangular array (URA) architecture. This design is being used as a compromise between fully digital and analog arrays. Fully digital array provides access to the received signal by each antenna element, thus providing high flexibility and full control over the array, yet it requires the same number of RF chains as the number of antennas, making it almost impractical in arrays containing thousands of elements. Analog arrays require only one RF chain; however, losing degrees of freedom (DOF) while summing the incoming signals before sampling \cite{7097001} \cite{shu2018low}. In this configuration, each of the $N_{rf}$ RF chains is interfaced with a distinct analog subarray comprising $N_{ant}$ antenna elements. The beamforming weights for each of the K subarrays, denoted by $\mathbf{w}_k$, are set by analog phase shifters providing constant-gain phase control. To facilitate the sway compensation, we allocate a minimal subset of these resources, specifically $N_{rf}$ adjacent RF chains along each axis to form an L-shaped subarray dedicated to tracking. Consistent with the hybrid architecture, the tracking algorithm itself is designed with a hybrid structure, processing the spatially combined signals from the analog subarrays to perform DOA estimation.
+
+
+% Ideally, the signal received by the $k$-th subarray, after analog combining with weights $\mathbf{w}_k$, can be expressed as:
+% \begin{equation}
+%     S_k = \sum_{i=(k-1)N_{ant}}^{kN_{ant}-1} \mathbf{w}_{(k)} \mathbf{a}(\theta)_{(k)} x_{(t)} + n,
+% \end{equation}
+% where $\mathbf{a}(\theta) \in \mathbb{C}^{(N_{\mathrm{rf}}N_{\mathrm{ant}}) \times 1}$ is the steering vector corresponding to angle $\theta$, $x$ is the source signal, and $n$ is additive gaussian white noise.
+% Collecting the outputs of all subarrays and using matrix notation, the sampled received signal can be described as:
+% \begin{equation}
+%     \mathbf{S}_{\text{sampling}}
+%     = \mathbf{W}_{\text{sampling}}
+%       \left(\mathbf{a}(\theta) x_{(t)} + \mathbf{n} \right)
+%     = \mathbf{W}_{\text{sampling}} \, \mathbf{X}{(t)},
+% \end{equation}
+% where $\mathbf{W}_{\text{sampling}} \in \mathbb{C}^{N_{\mathrm{rf}} \times (N_{\mathrm{rf}} N_{\mathrm{ant}})}$ is a matrix whose rows representing the phase shifting net (analog weights) and $\mathbf{X}{(t)} \in \mathbb{C}^{(N_{\mathrm{rf}} N_{\mathrm{ant}}) \times 1}$ vector representing the received signals from each antenna (The input of a fully digital array).
+
+
+Due to the orthogonal geometry of the L-shaped tracking subarray, the mathematical derivation is presented for each axis. The results are equivalently applicable to the second axis, together enabling two-dimensional (2D) DOA estimation. We define the global steering vector for a single axis as $\mathbf{a}(\theta) \in \mathbb{C}^{N \times 1}$, where $N = N_{\text{rf}}\times N_{\text{ant}}$ is the total number of antenna elements along each axis. Assuming a uniform linear array (ULA) with element spacing $d$, the global steering vector $\mathbf{a}(\theta) \in \mathbb{C}^{N \times 1}$ is expressed as:\begin{equation}\mathbf{a}(\theta) = \left[ 1, e^{j \frac{2\pi}{\lambda} d \sin \theta}, \dots, e^{j \frac{2\pi}{\lambda} d (N-1) \sin \theta} \right]^T\end{equation}
+
+In our hybrid architecture, the global aperture is partitioned into $N_{\text{rf}}$ non-overlapping subarrays. The signal received at the $k$-th RF chain, after analog combining, is expressed as:
+\begin{equation}
+    S_k(t) = \mathbf{w}_k^H \mathbf{a}_k(\theta) x(t) + n_k(t)
+\end{equation}
+where $x(t)$ is the complex source signal and $n_k(t)$ is additive white Gaussian noise (AWGN). The vector $\mathbf{w}_k \in \mathbb{C}^{N_{\text{ant}} \times 1}$ denotes the analog beamforming weights for the $k$-th subarray. Since these weights are implemented via analog phase shifters, they satisfy $|w_{k,i}| = 1$. The term $\mathbf{a}_k(\theta) \in \mathbb{C}^{N_{\text{ant}} \times 1}$ represents the local steering vector of the $k$-th subarray, which is a sub-vector of the global steering vector $\mathbf{a}(\theta)$ corresponding to the elements $n \in \{(k-1)N_{\text{ant}}, \dots, kN_{\text{ant}}-1\}$.
+
+
+
+By collecting the outputs from all $N_{\text{rf}}$ tracking chains, the sampled signal vector $\mathbf{S}_{\text{sampling}}(t) \in \mathbb{C}^{N_{\text{rf}} \times 1}$ is described in matrix notation as:
+\begin{equation}
+    \mathbf{S}_{\text{sampling}}(t) = \mathbf{W}_{\text{sampling}}^H \left( \mathbf{a}(\theta) x(t) + \mathbf{n}(t) \right)=\mathbf{W}_{\text{sampling}}^H \mathbf{X}(t)
+\end{equation}
+where $\mathbf{X}{(t)} \in \mathbb{C}^{(N_{\mathrm{rf}} N_{\mathrm{ant}}) \times 1}$ is a vector representing the received signals from each antenna element, and $\mathbf{W}_{\text{sampling}} \in \mathbb{C}^{N \times N_{\text{rf}}}$ is the block-diagonal analog combining matrix:
+\begin{equation}
+    \mathbf{W}_{\text{sampling}} = \begin{pmatrix}
+    \mathbf{w}_1 & \mathbf{0} & \dots & \mathbf{0} \\
+    \mathbf{0} & \mathbf{w}_2 & \dots & \mathbf{0} \\
+    \vdots & \vdots & \ddots & \vdots \\
+    \mathbf{0} & \mathbf{0} & \dots & \mathbf{w}_{N_{\text{rf}}}
+    \end{pmatrix}
+\end{equation}
+This architecture reduces the dimensionality of the received data from the $N$ antenna elements to the $N_{\text{rf}}$ digital channels, providing an input for the subsequent processing stages.
+
+% % Relating to the antennas placement
+% The system is considered where all subarrays are spcaed by half-$\lambda$. A narrower beams can be achieved by distributing subarrays distantly. Such a configuration introduces spatial aliasing, since the spacing between nearby antennas exceeds \(\lambda/2\). This issue can be effectively mitigated by employing a two-stage DOA estimation approach such as implemented in an algorithm under the name of HDAPA \cite{shu2018low}. The simpler case is considered, as it is assumed to be sufficient for most practical scenarios.
+
+Regarding subarray spacing, we assume a standard $d=\lambda/2$ interval to satisfy the spatial Nyquist criterion. While increasing the distance between subarrays expands the effective aperture and thereby improves DOA estimation resolution, it introduces spatial aliasing once the spacing exceeds $\lambda/2$. Although such ambiguities can be resolved using hierarchical techniques like HDAPA \cite{shu2018low}, the non-ambiguous case is considered here for simplicity.
+
+It is worth noting that in this work, a case of a single incoming signal is considered without multipath channels for simplicity. Such multipath channels may be present in practical scenarios and, in turn, degrade the performance of subspace-based algorithms such as MUSIC, ESPRIT, and H-MUSIC. This problem can be solved by using a spatial-smoothing methods \cite{1164649,spatia_smoothing_for_MUSIC} and remains out of the scope of this work.
+
+% System description
+\subsection{System description}
+The DOA estimation employs an adapted version of the MUSIC algorithm for hybrid arrays, known as H-MUSIC \cite{7097001}. These DOA results serve as inputs to an EKF \cite{becker2024kalman} combined with the pole sway motion model discussed in Section \ref{Pole Sway Model}. The EKF enhances stability and provides accurate DOA estimates, as demonstrated in Section \ref{Simulations}, thereby reducing the probability of link outages. The complete sampling process and algorithm flow are detailed in Fig. \ref{fig:algorithm_diagram}.
+
+% Explaining our work is relevant to locked beams only
+The system assumes an initial beam alignment. Such alignment can be established as described in, for example, \cite{hur2013millimeter} or according to the IEEE 802.11ay protocol \cite{chen2019millimeter}. The system focuses on maintaining beam alignment thereafter with high accuracy and low computational complexity.
+
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=1\linewidth]{updated_figures/Fig2_system_diagram.pdf}
+    \caption{System definition and algorithmic flow.}
+    \label{fig:algorithm_diagram}
+\end{figure}
+
+% Disclamers
+
+% In our work, we will investigate a pole motion (presented in Section $\mathrm{III}$) which is approximately elliptical and hence exhibits correlation between the horizontal and vertical movement axes. We treated each axis independently to simplify the calculations and reduce processing time.
+
+% ==============
+% Movement model
+% ==============
+
+\section{Pole Sway Model} \label{Pole Sway Model}
+% Introducing pole sway
+\noindent To evaluate the proposed tracking solution, pole sway dynamics are simulated based on the mathematical derivation presented in \cite{hur2013millimeter}. We consider a backhaul antenna array mounted atop a pole subjected to wind-induced forces, which lead to link misalignment. To analyze these dynamics, motion simulations were performed considering turbulence, aerodynamic drag, and vortex shedding as the primary driving forces \cite{devi2014study}. For simplicity, the wind velocity is decomposed into a constant mean wind vector, averaged over a suitable time window, and zero-mean, wide-sense stationary, uncorrelated turbulence components in the along-wind and across-wind directions~\cite{hur2013millimeter}. The vertical turbulence component is assumed to be zero, so that the top of the pole moves only in the horizontal plane, and the pole dynamics along the two directions are assumed uncoupled. The specific parameters governing this model are summarized in Table~\ref{tab:Pole_simulation_parametes}. Since the magnitudes of the wind-induced forces differ along each axis, the resulting sway follows a stochastic elliptical trajectory that varies over time. Because the turbulence is random, the power spectral density (PSD) framework is employed to characterize and reconstruct the resulting oscillatory motion of the pole.
+
+
+% the pole motion is modeled in a two-dimensional plane along the $X$ and $Y$ axes, while vertical displacements along the $Z$-axis are neglected due to the relatively short pole height. The specific parameters governing this model are summarized in Table~\ref{tab:Pole_simulation_parametes}. Since the magnitudes of wind-induced forces differ along each axis, the resulting sway motion follows a stochastic elliptical trajectory that variesare over time. In the analysis, a constant wind velocity and direction is taken into account. The power spectral density (PSD) framework is therefore employed to characterize and reconstruct the resultant oscillatory motion of the pole.
+
+%\begin{figure}[t]
+%       \centering
+%       \includegraphics[width=0.8\linewidth]{Pole_Sway/pictures/Swinging Pole Simulation - visual selection.png}
+%       \caption{Illustrated the forces on the Pole created by the wind. (Image generated using Napkin AI~\cite{napkin2025}.)}
+%       \label{fig:visual_movement}
+%\end{figure}
+
+% Building the pole sway PSD
+%
+
+Following \cite{hur2013millimeter}, the pole is modeled as a single-DOF spring-mass-damper system, characterized by a damping ratio $\zeta$, a natural frequency $f_n$, and a mass $m$. The corresponding mechanical transfer function is given by:
+
+\begin{equation}
+H_m(f) =
+\frac{1}{
+4 m \pi^2 f_n^2
+\left[
+\left(1 - (f/f_n)^2\right)^2 + 4 \zeta^2 (f/f_n)^2
+\right]^{1/2}
+}
+\label{eq:Pole_Frequency_responses}
+\end{equation}
+The along-wind and cross-wind displacement PSDs are expressed as:
+ \begin{equation}
+ S_{L_d}(f)=|H_m(f)|^{2}S_{F_d}(f)
+\end{equation}
+ \begin{equation}
+ S_{L_c}(f)=|H_m(f)|^{2}\left(S_{F_c}(f)+S_{F_{vs}}(f)\right)
+\end{equation}
+where $S_{F_d}(f)$, $S_{F_c}(f)$, and $S_{F_{vs}}(f)$ denote the PSDs of the drag force, cross-wind turbulence, and vortex-shedding components, respectively.
+Due to the stochastic nature of wind excitation, the pole displacement along each axis exhibits quasi-sinusoidal random motion. To obtain the time-domain pole displacements, denoted by $L_d(t)$ for the along-wind direction and $L_c(t)$ for the cross-wind direction (with respect to the steady-state position in the absence of wind), the spectral representation method is employed.
+In this approach, the target PSD defines the signal amplitude in the frequency domain, while the phase components are generated using the method proposed in \cite{Stochastic_Processes_by_Spectral_Representation}.
+
+The resulting displacements are translated into angular misalignments of the link. Following~\cite{hur2013millimeter}, the mean wind direction is assumed perpendicular to the link, which is the worst case, and the remote station is assumed static. The along-wind displacement then shifts the antenna laterally with respect to the remote station, yielding the misalignment angle~\cite[Eq.~(21)]{hur2013millimeter}
+\begin{equation}
+\theta_d(t) = \arctan\!\left(\frac{L_d(t)}{D_{\text{link}}}\right),
+\label{eq:theta_d}
+\end{equation}
+where the small variation of the link distance caused by $L_c(t)$ is neglected. In addition, we extend the model of~\cite{hur2013millimeter} to the orthogonal axis: the cross-wind displacement, which lies along the link direction, tilts the pole about its base and rotates the antenna, yielding
+\begin{equation}
+\theta_c(t) = \arctan\!\left(\frac{L_c(t)}{H}\right),
+\label{eq:theta_c}
+\end{equation}
+where $H$ is the pole height (Table~\ref{tab:Pole_simulation_parametes}). Since $L_d \ll D_{\text{link}}$ and $L_c \ll H$, both angles are small. These angles constitute the DOA tracked by the proposed algorithm in Section~\ref{Algorithm}.
+
+% Retrieving a signal from the PSD
+% A random phase, uniformly distributed in the range $[0,2\pi)$, is added to each frequency component.Hermitian symmetry is then imposed on the spectrum to ensure that the resulting time-domain signal is real-valued. Finally, the inverse fast Fourier transform (IFFT) is used to recover the signal in the time domain. Since the PSD provides only magnitude information, a random phase must be introduced following the procedure of Shinozuka and Deodatis \cite{Stochastic_Processes_by_Spectral_Representation}. After this step, the variance of the generated signal follows the target PSD, while the specific phase pattern does not correspond to the original process but represents one possible realization consistent with it.
+% \begin{equation}
+%  (L_d)^F(f_k)=\sqrt{S_{L_d}(f_k)\Delta{f}} e^{j\phi_k}
+% \end{equation}
+% \begin{equation}
+%  L_d[n]=IFFT \{(L_d)^F(f_k)\}
+% \end{equation}
+% \[
+%     f_{k}=\begin{cases}
+%     k\Delta{f} &  0< k< \lfloor{N/2}\rfloor \\
+%     (k-N)\Delta{f} & \lfloor{N/2}\rfloor<k<N-1
+%     \end{cases}
+% \]
+% Where \(f_{k}\) is set that way for hermetic symmetric, \(\Delta{f}\)=\(f_s/N\), \(f_s\) is the sample rate ,\(N\) is the the number of samples and \(\phi_{k}\) is the random phase. The same way as with \(L_c\).
+
+% Pole sway simulation
+% To demonstrate the pole sway dynamics, a simulation of the pole movement with parameters from \cite{hur2013millimeter} that are shown in Table \ref{tab:Pole_simulation_parametes} is presented in Fig. \ref{fig:PoleSwayComparison} and Fig. \ref{fig:PoleSway3D}.
+% It can be seen that over short times the pole movement in each axis is approximately harmonic (fits the fact that its PSD energy is concentrated around certain frequency). Due to the latter we treat the movement model as quasi-oscillator and utilize an adaptive oscillator movement equation by an EKF.
+
+To illustrate the pole sway dynamics, simulations based on parameters from \cite{hur2013millimeter} (Table \ref{tab:Pole_simulation_parametes}) are presented in Fig. \ref{fig:PoleSwayComparison} and Fig. \ref{fig:PoleSway3D}. Over short intervals, the motion along each axis is approximately harmonic, consistent with a PSD concentrated around a specific resonance frequency. Consequently, we treat the displacement as a quasi-oscillator and employ an EKF with an adaptive oscillator state-space model.
+\begin{table}[t]
+    \centering
+    \caption{Pole Response Parameters Model}
+    \begin{tabular}{|l|c|c|}
+        \hline
+        \textbf{Parameter} & \textbf{Value} & \textbf{Unit} \\
+        \hline
+        Link distance ($D_{\text{link}}$) & 50 & $\text{m}$ \\
+        Pole height ($H$)  & 10 & $\text{m}$ \\
+        Mean wind speed ($\bar{u}$) & 13 & $\text{m/s}$ \\
+        Air density ($\rho_a$) & 1.22 & $\text{kg/m}^3$ \\
+        Coefficient of drag ($C_D$) & 0.5 & - \\
+        Pole natural frequency ($f_n$) & 1 & $\text{Hz}$ \\
+        Pole damping ratio ($\zeta$) & 0.002 & \\
+        Effective mass ($m$) & 5 & $\text{kg}$ \\
+        Effective area ($A_e$) & 0.09 & $\text{m}^2$ \\
+        \hline
+    \end{tabular}
+    \label{tab:Pole_simulation_parametes}
+\end{table}
+%before antigarcity start
+
+% \begin{figure}[t]
+%     \centering
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{Pole_Sway/sim/PoleSway_L_c.eps}
+%         \caption{}
+%         \label{fig:PoleSwayLc}
+%     \end{subfigure}
+%     \hfill
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{Pole_Sway/sim/PoleSway_L_d.eps}
+%         \caption{}
+%         \label{fig:PoleSwayLd}
+%     \end{subfigure}
+%         \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{Pole_Sway/sim/PoleSway_Phase_Plot.eps}
+%         \caption{}
+%         \label{fig:PoleSway3D}
+%     \end{subfigure}
+%     \caption{Demonstration of time domain quazi-sinusiodal pole sway in (a) cross-wind \(L_c\), (b) along-wind \(L_d\) axes and (c) top view.}
+%     \label{fig:PoleSwayComparison}
+% \end{figure}
+%before antigarcity end
+
+% start of change from antigravity
+% \begin{figure}[t]
+%     \captionsetup[subfigure]{labelfont={sf,bf},textfont={sf}}
+%     \centering
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth, height=3.5cm]{Pole_Sway/sim/PoleSway_L_d.eps}
+%         \caption{}
+%         \label{fig:PoleSwayLc}
+%     \end{subfigure}
+%     \hfill
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth, height=3.5cm]{Pole_Sway/sim/PoleSway_L_c.eps}
+%         \caption{}
+%         \label{fig:PoleSwayLd}
+%     \end{subfigure}
+%         \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth, height=3.5cm]{Pole_Sway/sim/PoleSway_Phase_Plot.eps}
+%         \caption{}
+%         \label{fig:PoleSway3D}
+%     \end{subfigure}
+%     \caption{Demonstration of time domain quasi-sinusoidal pole sway in (a) along-wind \(L_d\), (b) cross-wind \(L_c\) axes, and (c) top view.}
+%     \label{fig:PoleSwayComparison}
+% \end{figure}
+
+% ---------------- Fig. 3 ----------------
+% (the (a)/(b) label names are kept exactly as in the paper)
+\begin{figure}[t]
+    \captionsetup[subfigure]{labelfont={sf,bf},textfont={sf}}
+    \centering
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{updated_figures/fig03a_sway_Ld.eps}
+        \caption{}
+        \label{fig:PoleSwayLc}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{updated_figures/fig03b_sway_Lc.eps}
+        \caption{}
+        \label{fig:PoleSwayLd}
+    \end{subfigure}
+
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{updated_figures/fig03c_sway_top.eps}
+        \caption{}
+        \label{fig:PoleSway3D}
+    \end{subfigure}
+    \caption{Demonstration of time domain quasi-sinusoidal pole sway in (a) along-wind \(L_d\), (b) cross-wind \(L_c\) axes, and (c) top view.}
+    \label{fig:PoleSwayComparison}
+\end{figure}
+
+%\begin{figure}[t]
+%       \centering
+%       \includegraphics[width=0.9\linewidth]{Pole_Sway/sim/PoleSway_Phase_Plot.eps}
+%       \caption{Top view of pole sway movement.}
+%       \label{fig:PoleSway3D}
+%\end{figure}
+%
+
+% Coherance time calculation
+% From the above wind model, we can extract the maximum time for updating the transmit (TX) and receive (RX) beams. Assume each phased array is equipped with $M$ antennas creating a focused beam. If the beams are defined according to \SI{-3}{\deci\bel} attenuation level, the maximum miss-alignment can be suffered to avoid link-outage is described by the following formula \cite{hur2013millimeter}:
+% \begin{equation}
+% \Delta \theta_{max} = 0.3578 \sin^{-1}\left(\frac{0.891}{M}\right)
+% \label{eq:theta_max}
+% \end{equation}
+Based on the wind-induced motion model, we can derive the maximum permissible interval for updating the transmit (TX) and receive (RX) beams. We consider an array with a physical aperture of length $D$. Defining the beam according to its half-power beamwidth (HPBW), which for an aperture of length $D$ is approximately $180\lambda / (\pi D)$ (in degrees), the maximum angular misalignment $\Delta \theta_{max}$ that can be tolerated to avoid link outage is
+
+\begin{equation}
+\Delta \theta_{max} = \frac{1}{2}\frac{180 \lambda}{\pi D}\label{eq:theta_max},
+\end{equation}
+
+ where $\lambda$ is the operating wavelength. This relationship illustrates the trade-off in high-throughput backhaul links: while a larger aperture $D$ is required to achieve high gain and mitigate path loss, it narrows the beamwidth. As presented in Fig. \ref{fig:theta_max_per_ant_num}, the beam width decreases as the aperture of the antenna array grows.
+
+% \begin{figure}[t]
+%        \centering
+%        \includegraphics[width=0.8\linewidth]{pictures_for_finale_artical/max_misalignment_ang.eps}
+%         \caption{Maximum tolerated misalignment ($\Delta\theta_{\max}$) as a function of the array aperture at $90$~GHz.}
+%        \label{fig:theta_max_per_ant_num}
+% \end{figure}
+
+% ---------------- Fig. 4 ----------------
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{updated_figures/fig04_max_misalignment.eps}
+    \caption{Maximum tolerated misalignment ($\Delta\theta_{\max}$) as a function of the array aperture at $90$~GHz.}
+    \label{fig:theta_max_per_ant_num}
+\end{figure}
+
+
+Accordingly, we define the beam coherence time as the mean duration during which the misalignment angle $\theta$, given by~\eqref{eq:theta_d} or~\eqref{eq:theta_c}, remains within the maximum angular tolerance $\Delta \theta_{\max}$ \cite{hur2013millimeter}, as defined in (\ref{eq:theta_max}). Using the parameters described in Table \ref{tab:systems_parameters}, with a carrier frequency of 90 GHz, 100 Monte Carlo experiments were conducted to estimate the coherence time under various wind speeds. From each simulation, we extracted the first time at which a link outage occurred and estimated the coherence time. At wind speeds around 11 m/s, Fig. \ref{fig:coherence_time} shows that the coherence time is on the order of 300~ms for a 1-ft aperture, and it drops to about 50~ms at 30 m/s.
+
+
+% \begin{figure}[t]
+%        \centering  \includegraphics[width=0.8\linewidth]{pictures_for_finale_artical/coharence_time.eps}
+%        \caption{Coherence time as a function of average wind speeds for various array apertures.}
+%        \label{fig:coherence_time}
+% \end{figure}
+
+% ---------------- Fig. 5 ----------------
+% optional caption ending: "... for array apertures $D = 10$, $20$ and $30$~cm."
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{updated_figures/fig05_coherence_time.eps}
+    \caption{Coherence time as a function of average wind speeds for various array apertures.}
+    \label{fig:coherence_time}
+\end{figure}
+
+% =====================
+% Algorithm description
+% =====================
+
+\section{Algorithm Description} \label{Algorithm}
+
+% Explaining H-Music
+\subsection{H-MUSIC}
+H-MUSIC is a subspace-based adaptation of the MUSIC algorithm tailored for hybrid antenna arrays \cite{7097001}. It was selected to provide high-resolution DOA estimates within hybrid architectures. A primary drawback of H-MUSIC is its computational complexity, arising from the eigen-decomposition of the signal covariance matrix and the subsequent spatial grid search. However, by incorporating an EKF, the frequency of required DOA estimations is significantly reduced. As detailed later in this work, this integration effectively mitigates the algorithm's computational overhead while maintaining tracking performance. While digital arrays provide access to all the signals received from each element, hybrid arrays provide partial access to the received information due to analog summing of each subarray output.
+
+% Denote the rows of $\mathbf{W}_{\text{sampling}}$ as $\mathbf{w}_i\in \mathbb{C}^N $, the output of each RF chain is obtained as an element of the vector $\mathbf{Z}_{r}$ who corresponds to a projection of $\mathbf{X}{(t)}$ over the weights vector $\mathbf{w}_i$:
+% \begin{equation}
+% \mathbf{Z}_{r} =
+% \begin{pmatrix}
+% \mathbf{w}_1^H \mathbf{X}{(t)} \\
+% \mathbf{w}_2^H \mathbf{X}{(t)} \\
+% \vdots \\
+% \mathbf{w}^H_{N_{\text{RF}}} \mathbf{X}{(t)}
+% \end{pmatrix},
+% \end{equation}
+% where $\mathbf{Z}_{r} \in \mathbb{C}^{N_{\text{RF}} \times 1}$. However, ideally to utilize all the available DOF in the array, we aim to reconstruct a higher-dimensional vector $\mathbf{Z} \in \mathbb{C}^{N \times 1}$. To achieve this, $\mathbf{Z}_r$ is reconstructed over multiple time samples, using different measurement matrices. Each sample, a different $\mathbf{W}_{\text{sampling}} \in \mathbb{C}^{N_{\text{RF}} \times N_{\text{Ant}}}$ matrix is used. Although the system state may change between samples, if the sampling rate is high enough relative to the rate of change of the received signal DOA, constructing $\mathbf{Z}$ from samples at different times has a negligible effect on the estimation. The high $\mathbf{z}$ vector can be written as:
+% \begin{equation}
+% \mathbf{Z} = \mathbf{W}\mathbf{X}{(t)},
+% \end{equation}
+% where the rows of $\mathbf{W}$ are the rows of the corresponding matrices $\mathbf{W}_{\text{sampling}}$.
+% From the measurement vector, an autocorrelation matrix is constructed:
+% \begin{equation}
+% \mathbf{R} = \mathbf{Z} \mathbf{Z}^H.
+% \end{equation}
+% Similarly to the standard MUSIC case, $R$ can be decomposed as follows:
+% \begin{equation}
+% \mathbf{R} = \mathbf{X}{(t)}^H \mathbf{W}^H \mathbf{W} \mathbf{X}{(t)} + \mathbf{n}^H \mathbf{n}.
+% \end{equation}
+% If the projections are orthonormal $\mathbf{W} \mathbf{W}^H = \mathbf{I}$ and $\mathbf{W} \mathbf{a}(\theta_i)$ are eigenvectors of $\mathbf{R}$, in the same way that $\mathbf{a}(\theta_i)$ are  eigenvector of the standard MUSIC case. To achieve orthogonality, a convenient choice of weights for sub-array architecture is a random set of weights. Such weights provide approximately orthogonal projections that span the array manifold \cite{7097001}.
+% After the matrix reconstruction, the algorithm follows the same operations as the standard MUSIC algorithm, except replacing $\mathbf{a}(\theta_i)$ with $\mathbf{W} \mathbf{a}(\theta_i)$.
+
+Let $\mathbf{W}_{\text{sampling}}^{(m)} \in \mathbb{C}^{N \times N_{\text{rf}}}$ denote the block-diagonal combining matrix applied at the $m$-th sampling instant $t_m$, whose $k$-th column is the zero-padded weight vector of the $k$-th subarray. The $N_{\text{rf}}$ RF-chain outputs at $t_m$ are
+\begin{equation}
+\mathbf{S}_{\text{sampling}}(t_m) = \big(\mathbf{W}_{\text{sampling}}^{(m)}\big)^H \mathbf{X}(t_m) \in \mathbb{C}^{N_{\text{rf}} \times 1}.
+\end{equation}
+A single sampling instant thus provides only $N_{\text{rf}} < N$ observations. To exploit all available DOF, the analog weights are changed over $M = N/N_{\text{rf}}$ consecutive sampling instants, and the outputs are stacked into
+\begin{equation}
+\mathbf{Z} =
+\begin{pmatrix}
+\mathbf{S}_{\text{sampling}}(t_1) \\ \vdots \\ \mathbf{S}_{\text{sampling}}(t_M)
+\end{pmatrix}
+\approx \mathbf{W}^H \mathbf{X}(t),
+\label{eq:Z_stack}
+\end{equation}
+where $\mathbf{W} = \big[\mathbf{W}_{\text{sampling}}^{(1)}, \dots, \mathbf{W}_{\text{sampling}}^{(M)}\big] \in \mathbb{C}^{N \times N}$. The approximation in~\eqref{eq:Z_stack} holds because the $M$ instants span only a few nanoseconds, which is negligible compared with the time scale of the DOA variation induced by pole sway.
+Collecting $T$ such snapshots $\mathbf{Z}_1, \dots, \mathbf{Z}_T$, the sample covariance matrix is
+\begin{equation}
+\hat{\mathbf{R}} = \frac{1}{T} \sum_{\tau=1}^{T} \mathbf{Z}_\tau \mathbf{Z}_\tau^H \in \mathbb{C}^{N \times N},
+\end{equation}
+whose expectation, for a single source, is
+\begin{equation}
+\mathbf{R} = \sigma_s^2 \, \mathbf{W}^H \mathbf{a}(\theta) \mathbf{a}^H(\theta) \mathbf{W} + \sigma_n^2 \, \mathbf{W}^H \mathbf{W},
+\label{eq:R_hybrid}
+\end{equation}
+where $\sigma_s^2$ and $\sigma_n^2$ denote the signal and noise powers, respectively. When the columns of $\mathbf{W}$ are orthogonal, i.e., $\mathbf{W}^H \mathbf{W} = N_{\text{ant}} \mathbf{I}$, the noise term in~\eqref{eq:R_hybrid} is white, and $\mathbf{R}$ has the same structure as in standard MUSIC, with $\mathbf{a}(\theta)$ replaced by the effective steering vector $\tilde{\mathbf{a}}(\theta) = \mathbf{W}^H \mathbf{a}(\theta)$. Random phase weights provide approximately orthogonal projections that span the array manifold~\cite{7097001}.
+Let $\mathbf{E}_n \in \mathbb{C}^{N \times (N-1)}$ contain the eigenvectors of $\hat{\mathbf{R}}$ associated with its $N-1$ smallest eigenvalues (the noise subspace). The DOA estimate is obtained as the peak of the H-MUSIC pseudospectrum
+\begin{equation}
+P(\theta) = \frac{1}{\tilde{\mathbf{a}}^H(\theta) \, \mathbf{E}_n \mathbf{E}_n^H \, \tilde{\mathbf{a}}(\theta)},
+\label{eq:HMUSIC_spectrum}
+\end{equation}
+evaluated over a certain angular search grid.
+
+% Explaining Oscilator motion EKF
+\subsection{Tracking Oscillator Motion Using EKF}
+To prevent link outage, the beamforming direction is required to be aligned with the position of the transmitter. As described in Section \ref{Pole Sway Model}, the motion of the pole is characterized by quasi-sinusoidal behavior \cite{buonomo_quasi_sinusoidal_1985}. Due to the random forces acting on the pole, a fixed resonance frequency cannot be determined. According to the model in \cite{hur2013millimeter}, the PSD of the resonance frequency exhibits a variance around a dominant frequency.
+Assuming the distance between the receiver and the transmitter is sufficiently large, a small-angle oscillator model is formulated within an EKF framework to jointly estimate the DOA and the angular frequency $\omega$ over time, following the method proposed in \cite{becker2024kalman}. Over short time intervals, the small-angle oscillator model describes sinusoidal motion with a fixed $\omega$, while at each sampling instant the parameter $\omega$ is allowed to vary and is recursively updated by the EKF. This modeling approach enhances the estimation accuracy of the DOA.
+Furthermore, the EKF provides a prediction of the next state and its associated variance, which are utilized to reduce the scanning range of the H-MUSIC algorithm, as described in Section~\ref{sec:search_grid}.
+\subsubsection{Model of motion}
+Under the small-angle assumption, the angular displacement of the pole is modeled as a harmonic oscillator:
+\begin{equation}
+   \frac{d^2\theta}{dt^2}= -\omega^2 \theta
+\label{eq:pendulum_model}
+\end{equation}
+where \(\theta\) denotes the misalignment angle along the considered axis, i.e., \(\theta_d\) in~\eqref{eq:theta_d} or \(\theta_c\) in~\eqref{eq:theta_c}, in degrees, and \(\omega\) is the angular frequency of oscillation.
+
+The angular displacement, \(\theta\), is sampled at discrete time intervals \(\Delta t\). Using the continuous-time model in~\eqref{eq:pendulum_model}, a discrete-time state-space representation for predicting the system’s behavior was constructed, and the state vector is defined as:
+\begin{equation}
+\mathbf{x_{n}} =
+\begin{pmatrix}
+\theta_{n} \\
+\dot{\theta}_{n} \\
+\omega_{n}
+\end{pmatrix}
+\label{eq:state_vector}
+\end{equation}
+where \(\theta_{n}\), \(\dot{\theta}_{n}\), and \(\omega_{n}\) are the angle, the angular velocity, and the angular frequency at time sample \(n\), respectively. If $\omega$ were constant, there would be no need to include it in the state vector, as shown in~\cite{becker2024kalman, anusha2018pendulum}. Since $\omega$ varies over time, the approach
+proposed in~\cite{la1996design} was utilized as shown in ~\eqref{eq:state_vector}. The discrete-time dynamics of the system are expressed as follows:
+\begin{equation}
+ \theta_{n}=\theta_{n-1}+\Delta t \dot{\theta}_{n-1}
+ \label{eq:angle_update}
+\end{equation}
+\begin{equation}
+   \dot{\theta}_{n}= \dot{\theta}_{n-1}-\omega_{n-1}^2 \theta_{n-1}\Delta t
+   \label{eq:angle_velocity_update}
+\end{equation}
+\begin{equation}
+    \omega_{n}= \omega_{n-1}
+    \label{eq:frequency_update}
+\end{equation}
+
+Equations~\eqref{eq:angle_update}–\eqref{eq:frequency_update} describe the time evolution of the state vector, where each predicted state at time \(n\) is calculated from the previous state at \(n-1\).Equations~\eqref{eq:angle_update} and~\eqref{eq:angle_velocity_update} are obtained by discretizing~\eqref{eq:pendulum_model} with a forward-Euler step. This first-order approximation is accurate when $\omega \Delta t \ll 1$; for the dominant sway frequencies of approximately $1$~Hz and the nominal DOA estimation rate of $80$~Hz, $\omega \Delta t \approx 0.08$.
+Equation~\eqref{eq:frequency_update} does not predict variations in the angular frequency. Instead, in~\eqref{eq:StateUpdate}, which will be shown later, the angular frequency is recursively updated according to the measured angle through the dynamics of the filter.
+\subsubsection{Non linearity}
+For linear systems, the dynamics can be expressed compactly in matrix form. A good analogy is expressing the next state using a weighted sum, much like linear regression, of the current state parameters. However, in the case of non-linear systems, various techniques must be employed to handle the inherent non-linearities. In this work, we adopt analytical linearization, which is equivalent to a first-order Taylor series expansion of the nonlinear model around the current state estimate, following the approach presented in \cite{becker2024kalman}.
+
+Before deriving the corresponding equations, it is important to distinguish between two main types of nonlinearity, as discussed in \cite{becker2024kalman}.
+The first kind is state-to-measurement nonlinearity. To update the state, a process needs to be implemented to adjust the state vector with the measurement data. This process is called the observation matrix $\mathbf{H}$\cite{becker2024kalman}. When $\mathbf{H}$ cannot be defined in a meaningful way due to a non-linear relationship between the state variables and the measurements, the state-to-measurement relationship is not linear.
+The second kind is nonlinear system dynamics. To predict the next state vector, the motion dynamics are applied to the current state vector through matrix multiplication with the state transition matrix $\mathbf{F}$. When $\mathbf{F}$ cannot be defined in a meaningful way due to a non-linear relationship between the current state and the next state, the system dynamics are not linear.
+%\begin{itemize}
+%    \item \textbf{State-to-measurement nonlinearity:} The observation matrix \(H\) cannot be defined in a meaningful way due to a non-linear relationship between the state variables and the measurements.
+%   \item \textbf{Nonlinear system dynamics:} The state transition model can not be presented by a constant matrix \(F\) due to non-linear relation between the current state and the next state.
+%\end{itemize}
+In this model, the DOA algorithm directly provides the angular position \(\theta\). Consequently, the measurement process can be represented linearly, and the observation matrix $\mathbf{H}$ can be defined explicitly. However, examining the system dynamics from Equation~\eqref{eq:angle_velocity_update}, we note that  \(\dot{\theta}_{n}\)  calculated by multiplication between \(\theta_{n-1}\) and \(\omega_{n-1}\), which prevents the formulation of a constant transition matrix \(\mathbf{F}\). Therefore, the system dynamics are nonlinear, while the measurement model remains linear.
+
+\subsubsection{State vector equations }
+At each time step $n$, the H-MUSIC algorithm provides a single DOA measurement, denoted $z_n$, which directly observes the angle $\theta_n$, i.e., $z_n = \mathbf{H}\mathbf{x}_n + v_n$, where $v_n$ is the measurement noise with variance $\sigma_r^2$. Hence, the observation matrix \(\mathbf{H}\) is:
+\begin{equation}
+    \mathbf{H} = \begin{pmatrix} 1 & 0 & 0 \end{pmatrix}
+\label{eq:H}
+\end{equation}
+However, the system dynamics from equations~\eqref{eq:angle_update}–\eqref{eq:frequency_update} cannot be expressed as a matrix multiplication between the current state vector and the prediction state vector; thus, we will predict each variable separately. The dynamics are described by the nonlinear function $\mathbf{f}(\mathbf{x}_{n-1})$:
+\begin{equation}
+\mathbf{f}(\mathbf{x}_{n-1})=
+\begin{pmatrix}
+\theta_{n-1}+\Delta t \dot{\theta}_{n-1} \\
+\dot{\theta}_{n-1}-\omega_{n-1}^2 \theta_{n-1}\Delta t \\
+\omega_{n-1}
+\end{pmatrix}
+\label{eq:F(x_n)}
+\end{equation}
+so that the state evolves as
+\begin{equation}
+    \mathbf{x}_n = \mathbf{f}(\mathbf{x}_{n-1}) + \mathbf{w}_{n-1},
+    \label{eq:process_model}
+\end{equation}
+where $\mathbf{w}_{n-1}$ is the process noise with covariance $\mathbf{Q}$, accounting for the mismatch between the model and the true pole motion.
+To linearize the system around the current state estimate and preserve the Gaussian distribution of the uncertainty, the Jacobian of \( \mathbf{f}(\mathbf{x}_{n-1}) \) is computed:
+\begin{equation}
+\begin{aligned}
+\mathbf{F}_J &= \frac{\partial \mathbf{f}}{\partial \mathbf{x}}
+      = \begin{pmatrix}
+          \frac{\partial \theta_{n}}{\partial \theta_{n-1}} & \frac{\partial \theta_{n}}{\partial \dot{\theta}_{n-1}} & \frac{\partial \theta_{n}}{\partial \omega_{n-1}} \\
+          \frac{\partial \dot{\theta}_{n}}{\partial \theta_{n-1}} & \frac{\partial \dot{\theta}_{n}}{\partial \dot{\theta}_{n-1}} & \frac{\partial \dot{\theta}_{n}}{\partial \omega_{n-1}} \\
+          \frac{\partial \omega_{n}}{\partial \theta_{n-1}} & \frac{\partial \omega_{n}}{\partial \dot{\theta}_{n-1}} & \frac{\partial \omega_{n}}{\partial \omega_{n-1}}
+        \end{pmatrix} \\
+    &= \begin{pmatrix}
+           1 & \Delta t & 0 \\
+          - \omega_{n-1}^2 \Delta t & 1 & -2 \Delta t \, \omega_{n-1} \, \theta_{n-1} \\
+          0 & 0 & 1
+        \end{pmatrix}. 
+\end{aligned}
+\label{eq:F_J}
+\end{equation}
+After defining these matrices, the EKF prediction and update equations can be summarized in
+equations~\eqref{eq:StateExtarpolation}-\eqref{eq:KalmanGain}, following the formulation presented in~\cite{becker2024kalman}. The vector $\mathbf{\hat{x}_{n+1,n}} \in \mathbb{R}^{3 \times 1}$ represents the predicted state at
+the next time step. The matrix $\mathbf{P_{n+1,n}} \in \mathbb{R}^{3 \times 3}$ denotes the predicted
+state covariance.
+The process noise covariance matrix $\mathbf{Q} \in \mathbb{R}^{3 \times 3}$ is a diagonal matrix with small values,
+reflecting low process noise.
+
+\begin{equation}
+    \hat{\mathbf{x}}_{n+1,n} = \mathbf{f}(\hat{\mathbf{x}}_{n,n})
+\label{eq:StateExtarpolation}
+\end{equation}
+\begin{equation}
+% \mathbf{P}_{n+1,n} =\frac{\partial \mathbf{f}}{\partial \mathbf{x}}
+%                \mathbf{P}_{n,n}
+%                 \left(\frac{\partial \mathbf{f}}{\partial \mathbf{x}}\right)^T
+%                + \mathbf{Q}
+               \mathbf{P}_{n+1,n} = \mathbf{F}_J \, \mathbf{P}_{n,n} \, \mathbf{F}_J^T + \mathbf{Q}
+\label{eq:CovarianceExtarpolation}
+\end{equation}
+The vector $\hat{\mathbf{x}}_{n,n} \in \mathbb{R}^{3 \times 1}$ represents the
+estimate of the current state, and the matrix $\mathbf{P}_{n,n} \in \mathbb{R}^{3 \times 3}$ represents the covariance of the estimated state vector. Here, $\mathbf{F}_J$ is evaluated at the current estimate $\hat{\mathbf{x}}_{n,n}$. Since the motion model only approximates the true dynamics of the pole and $\omega$ in~\eqref{eq:pendulum_model} is not constant, $\mathbf{Q}$ must be nonzero, allowing the filter to follow variations in the motion parameters.
+The predicted state provides an estimate of the pole position, while the predicted covariance
+defines the uncertainty region around this estimate. Consequently, the search area for the
+H-MUSIC algorithm can be significantly reduced.
+%\input{Kalman Filter/TableOfEquations}
+
+
+
+The current state estimate, state covariance, and Kalman gain, as given in
+equations~\eqref{eq:StateUpdate}, \eqref{eq:CovarianceUpdate}, and
+\eqref{eq:KalmanGain}, respectively, belong to the update stage of the EKF.
+
+\begin{equation}
+    \hat{\mathbf{x}}_{n,n} = \hat{\mathbf{x}}_{n,n-1} +
+    \mathbf{K}_n (z_n - \mathbf{H}\hat{\mathbf{x}}_{n,n-1})
+\label{eq:StateUpdate}
+\end{equation}
+
+\begin{equation}
+    \mathbf{P}_{n,n} = \left(\mathbf{I} - \mathbf{K}_n \mathbf{H}\right) \mathbf{P}_{n,n-1}
+             \left(\mathbf{I} - \mathbf{K}_n \mathbf{H}\right)^{T} + \mathbf{K}_n \mathbf{R}_n \mathbf{K}_n^{T}
+\label{eq:CovarianceUpdate}
+\end{equation}
+
+\begin{equation}
+    \mathbf{K}_n = \mathbf{P}_{n,n-1} \mathbf{H}^T
+        \left(\mathbf{H} \mathbf{P}_{n,n-1} \mathbf{H}^T + \mathbf{R}_n\right)^{-1}
+\label{eq:KalmanGain}
+\end{equation}
+
+Since the measurement model is linear, these update equations take the standard Kalman filter form, and no linearization is required in the update stage. In particular, the estimated angle is provided to the phased-array controller to adjust the beamforming and prevent link outage. The Kalman gain $\mathbf{K}_n \in \mathbb{R}^{3 \times 1}$ determines the weighting of the measurement information in the state update step. It balances the relative
+confidence between the predicted state and the current measurement, and is used to
+update both the state estimate and its associated error covariance. Since $z_n$ is a scalar, the measurement noise covariance is a scalar, $\mathbf{R}_n = \sigma_r^2 \in \mathbb{R}^{1 \times 1}$. In practice, $\sigma_r^2$ is a design parameter of the filter: it models the uncertainty of the H-MUSIC DOA estimate and controls the trade-off between trusting the measurements and the motion model. A larger $\sigma_r^2$ yields smoother estimates at the cost of slower response to changes in the motion. The sensitivity of the tracking performance to $\sigma_r^2$ is examined in Section~\ref{Simulations}.
+% The measurement noise covariance matrix $\mathbf{R}_n \in \mathbb{R}^{3 \times 3}$
+% is defined as a diagonal matrix whose elements are configured according to the system setup.
+% Its diagonal entries represent the variances of the individual measurement components,
+% thereby reflecting the assumed measurement uncertainties of the system.
+
+
+
+
+% Explaining the H-MUSIC searching grid adjustment
+\subsection{H-MUSIC Search-Grid}\label{sec:search_grid}
+Upon receiving the samples, an iterative DOA estimation is applied, followed by a Kalman-based estimation.
+To perform DOA on a focused area and reduce calculation latency and power, feedback was used between the EKF and the H-MUSIC. In each estimation iteration, the H-MUSIC was applied using a different aperture according to the EKF DOA estimation and its variance. While using the same angular resolution, the search width was determined by the span of $\pm 2\sigma$ around the central angle the EKF provides, similarly to \cite{Chung_Kim_2021}. For example, assuming EKF estimation angle and angle variance estimations of \(\theta_p, \sigma_p^2\) the corresponding H-MUSIC search angles grid with resolution of \(\Delta \theta\), such as the search-grid is \(\{\theta_p - 2\sigma_p, \theta_p - 2\sigma_p + \Delta \theta, ...,\theta_p + 2\sigma_p\}\).
+ The choice of $\pm 2\sigma$ provides more than $95\%$ confidence that the source angle would be inside the scan window and avoids a situation where the search diverges away from the true source DOA.
+
+% ===================
+% Complexity analysis
+% ===================
+
+\section{Complexity Analysis} \label{Complexity}
+% To demonstrate the feasibility of the method, an approximation of the DOA estimation time was made, including both the digital computations and the phase shifter update time. In each estimation, the following steps occur.
+% First is the phase shifter update. As an example, we used the specifications of the  Pasternack PE82P5003 phase shifter (8-bit resolution, $\SI{32}{\giga\hertz}$ to $\SI{37}{\giga\hertz}$) as a benchmark for update time. Although no phase shifters currently exist for the desired frequency range considered in this letter, this limitation is neglected in the present analysis, since at this scale, the update delay is insignificant compared to the H-MUSIC computation time. The PE82P5003 has an update time of $\SI{500}{\nano\second}$ according to \cite{pasternack_pe82p5003}. The phase shifters' update time is moreover neglected due to the assumption that they can be updated in parallel, without delving into the system-level details typically addressed in architectural considerations.
+
+% To demonstrate the feasibility of the method, an approximation of the DOA estimation time was made, including both the digital computations and the phase shifter update time. In each estimation, the following steps occur. First is the phase shifter update. As a benchmark for update time in the desired frequency range, we refer to a fully integrated phased-array architecture that demonstrates a beam-switching time of less than $\SI{50}{\nano\second}$ \cite{shahramian2019wband}. This hardware update delay is neglected in the present analysis, since at this nanosecond scale, it is insignificant compared to the H-MUSIC computation time. We also neglect the phase shifters' update time, assuming they can be updated in parallel, without delving into the system-level details typically addressed in architectural considerations.
+
+To demonstrate the feasibility of the method, the duration of a single DOA estimation was approximated. Each estimation comprises the phase-shifter updates, the sampling, and the digital computation. As a benchmark for the phase-shifter update time in the desired frequency range, we refer to a fully integrated phased-array architecture that demonstrates a beam-switching time of less than $\SI{50}{\nano\second}$~\cite{shahramian2019wband}. Since this delay is on the nanosecond scale and the phase shifters can be updated in parallel, it is neglected in the following analysis.
+
+% Later, in order to run the H-MUSIC algorithm, the covariance matrix $\mathbf{R}$ needs to be constructed. In the simulations Section \ref{Simulations}, 60–100 samples were used each iteration to form $\mathbf{R}$ with a sampling rate of $\SI{1}{\giga\hertz}$. Therefore, each iteration, the sampling process takes approximately $\SI{100}{\nano\second}$.
+
+Next, the sample covariance matrix $\hat{\mathbf{R}}$ is constructed. The $N_{\text{rf}}$ RF chains are sampled in parallel, and each collects $5$ samples for each of the $M = N/N_{\text{rf}}=5$ weight configurations ($25$ samples per estimation). At the ADC sampling rate of $\SI{2}{\giga\hertz}$ (Table~\ref{tab:systems_parameters}), the sampling process takes approximately $\SI{12.5}{\nano\second}$.
+
+The bottleneck in each scan time is the H-MUSIC calculation. The algorithm's computational complexity is dominated by the eigen-decomposition of the covariance matrix, which has a complexity of $O(N^3)$. For the system presented in this paper, $\hat{\mathbf{R}}$ is a $25 \times 25$ Hermitian matrix, and according to~\cite{demmel1997applied} its decomposition involves roughly $\frac{4}{3}N^3 \approx 20{,}833$ multiplications. In addition, for each searched angle in the spatial spectrum, a matrix multiplication is performed, though for the search-window sizes considered here, the eigen-decomposition remains the dominant time consumer. To provide a realistic hardware benchmark for this computational effort, we consider an FPGA implementation using a single Xilinx LogiCORE IP Complex Multiplier \cite{amd_ds793_cmpy}, which operates at a clock frequency of $\SI{452}{\mega\hertz}$, corresponding to a period of approximately $\SI{2.21}{\nano\second}$. To give a sense of scale, this corresponds to a total processing time of approximately $\SI{46}{\micro\second}$ with one complex multiplier. While utilizing multiple multipliers in parallel would further reduce this latency, this estimation provides a practical sense of scale. Ultimately, because the interval between consecutive angle searches can exceed the beam coherence time, a Kalman filter is necessary to reduce the number of required scans.
+
+Lastly, the EKF update step is computationally efficient, requiring only a sequence of matrix multiplications and additions. This results in a constant time complexity of $O(1)$ per iteration, ensuring predictable real-time performance regardless of the total operation time.
+
+Following the analysis of the solution's complexity, its timing requirements were evaluated through simulations based on the system parameters detailed in Table~\ref{tab:systems_parameters}. The estimated scan calculation times for both along-wind ($L_d$) and cross-wind ($L_c$) scenarios are presented in Fig.~\ref{fig:Complete_Time_Analysis}(a) and (b), respectively. These simulations evaluated the H-MUSIC algorithm's computation time across several angular scanning resolutions ($\Delta\theta$). As expected, a finer angular resolution dictates a larger number of scanned angles, which inherently increases the baseline computation time. However, as illustrated in Fig.~\ref{fig:Complete_Time_Analysis}(c) and (d), the computational time improvement yielded by the EKF becomes more pronounced as the number of scanned angles increases. For coarse scanning resolutions (resulting in a small number of scanned angles, e.g., $\Delta\theta=0.8$), the probability of misalignment is higher, and the EKF time improvement is negligible. Conversely, for finer resolutions requiring more scanned angles, the misalignment probability decreases, and the EKF reduces the overall estimation time. Consequently, the total computation time of the digital algorithm, including sampling and phase-shifter updates, starts on the order of $\SI{0.1}{\milli\second}$ and increases only as the resolution is refined. As demonstrated in Fig.~\ref{fig:Complete_Time_Analysis}(a) and (b), even at the finest resolutions tested, the duration of a single estimation iteration remains negligible compared to the beam coherence time, which exceeds approximately $\SI{50}{\milli\second}$ for a 1-ft aperture at wind speeds of up to $30$~m/s. This timing margin, effectively maintained through the EKF, validates that the suggested method can be integrated into a commercially available FPGA.
+
+
+% Following the review of the solution’s complexity and timing requirements through analysis and simulations, shown in Fig.~\ref{fig:Complete_Time_Analysis}, the suggested method can be potentially integrated into a commercially available FPGA. Simulations were performed using several angular scanning resolutions for the computation of the H-MUSIC algorithm to support this. A finer angular resolution requires scanning a larger number of angles. From the results, it can be observed that the EKF improvement becomes more pronounced as the number of scanned angles increases. For a small number of scanned angles, the probability of misalignment is higher, while the EKF performance improvement is negligible. In contrast, for a larger number of scanned angles, the probability of misalignment is reduced, and the EKF significantly improves the estimation spread relative to the coherence time.
+% Consequently, the total computation time of the digital algorithm, including sampling and phase-shifter updates, is on the order of $\SI{0.1}{\milli\second}$, and it increases as the scanning resolution is refined. When compared to the system coherence time, which exceeds $\SI{10}{\milli\second}$, the duration of a single estimation iteration is therefore negligible.
+% \begin{figure}[t]
+%     \captionsetup[subfigure]{labelfont={sf,bf},textfont={sf}}
+%     \centering
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[height=3.5 cm]{Complexity/MultiplicationTimePerSample_d1.eps}
+%         \caption{}
+%         \label{fig:Time_d1}
+%     \end{subfigure}
+%     \hfill
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[height=3.5cm]{Complexity/MultiplicationTimePerSample_d2.eps}
+%         \caption{}
+%         \label{fig:Time_d2}
+%     \end{subfigure}
+%     \caption{Estimated H-MUSIC scan calculation time with respect to the coherence time for (a) along wind \(L_d\) and (b) cross wind \(L_c\).}
+%     \label{fig:Time_analsys}
+% \end{figure}
+
+% \begin{figure}[t]
+%     \captionsetup[subfigure]{labelfont={sf,bf},textfont={sf}}
+%     \centering
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[height=3.5cm]{Complexity/MultiplicationTimePerSample_d1_delta.eps}
+%         \caption{}
+%         \label{fig:Time_Delta_d1}
+%     \end{subfigure}
+%     \hfill
+%     \begin{subfigure}[b]{0.46\linewidth}
+%         \centering
+%         \includegraphics[height=3.5cm]{Complexity/MultiplicationTimePerSample_d2_delta.eps}
+%         \caption{}
+%         \label{fig:Time_Delta_d2}
+%     \end{subfigure}
+%     \caption{The improvement of the EKF algorithm in time calculation over each scan. (a) the time calculation improvement for \(L_d\)  and (b) the time calculation improvement for \(L_c\)}
+%     \label{fig:Time_analsys_delta}
+% \end{figure}
+% \begin{figure}[t]
+%     \captionsetup[subfigure]{labelfont={sf,bf},textfont={sf}}
+%     \centering
+
+%     % --- Row 1: Original Plots (a) and (b) ---
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[height=3.5cm, width=\linewidth, keepaspectratio]{Complexity/with_the_final_proof/MultiplicationTimePerSample_d1.eps}
+%         \caption{}
+%         \label{fig:Time_d1}
+%     \end{subfigure}
+%     \hfill
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[height=3.5cm, width=\linewidth, keepaspectratio]{Complexity/with_the_final_proof/MultiplicationTimePerSample_d2.eps}
+%         \caption{}
+%         \label{fig:Time_d2}
+%     \end{subfigure}
+
+%     \vspace{1em} % Space between the two rows
+
+%     % --- Row 2: Improvement/Delta Plots (c) and (d) ---
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[height=3.5cm, width=\linewidth, keepaspectratio]{Complexity/MultiplicationTimePerSample_d1_delta.eps}
+%         \caption{}
+%         \label{fig:Time_Delta_d1}
+%     \end{subfigure}
+%     \hfill
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[height=3.5cm, width=\linewidth, keepaspectratio]{Complexity/MultiplicationTimePerSample_d2_delta.eps}
+%         \caption{}
+%         \label{fig:Time_Delta_d2}
+%     \end{subfigure}
+
+%     \caption{Performance analysis of the H-MUSIC algorithm: Estimated scan calculation time for (a) along-wind $L_d$ and (b) cross-wind $L_c$; EKF time improvement per scan for (c) along-wind $L_d$ and (d) cross-wind $L_c$.}
+%     \label{fig:Complete_Time_Analysis}
+% \end{figure}
+
+% ---------------- Fig. 6 ----------------
+% One legend strip above the four panels (grid resolution = colour,
+% solid = W EKF, dashed = WO EKF); the coherence time is labelled in (a), (b).
+\begin{figure}[t]
+    \captionsetup[subfigure]{labelfont={sf,bf},textfont={sf}}
+    \centering
+    \includegraphics[width=\linewidth]{updated_figures/fig06_legend.png}
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{updated_figures/fig06a_time_along.eps}
+        \caption{}
+        \label{fig:Time_d1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{updated_figures/fig06b_time_cross.eps}
+        \caption{}
+        \label{fig:Time_d2}
+    \end{subfigure}
+
+    \vspace{0.5em}
+
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{updated_figures/fig06c_gain_along.eps}
+        \caption{}
+        \label{fig:Time_Delta_d1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{updated_figures/fig06d_gain_cross.eps}
+        \caption{}
+        \label{fig:Time_Delta_d2}
+    \end{subfigure}
+    \caption{Performance analysis of the H-MUSIC algorithm: Estimated scan calculation time for (a) along-wind $L_d$ and (b) cross-wind $L_c$; EKF time improvement per scan for (c) along-wind $L_d$ and (d) cross-wind $L_c$.}
+    \label{fig:Complete_Time_Analysis}
+\end{figure}
+
+
+% =======================
+% Simulations and results
+% =======================
+
+\section{Simulations} \label{Simulations}
+To assess the performance of the proposed method, the algorithm was tested over a swaying pole model from Section \ref{Pole Sway Model}. For the swaying pole, unless stated otherwise, the parameters used are the ones given in \cite{hur2013millimeter}, except for the link distance, which is set to $50$~m, and are detailed in Table~\ref{tab:Pole_simulation_parametes}. For the H-MUSIC and EKF, unless described otherwise, the parameters used are summarized in Table \ref{tab:systems_parameters}.
+
+%\begin{table}[H]
+%    \centering
+%    \caption{Pole Response Parameters for Simulation}
+%    \begin{tabular}{|l|c|c|}
+%        \hline
+%        \textbf{Parameter} & \textbf{Value} & \textbf{Unit} \\
+%        \hline
+%        Link distance ($D$) & 100 & $\text{m}$ \\
+%        Pole height ($H$)  & 10 & $\text{m}$ \\
+%        Mean wind speed ($\bar{u}$) & 13 & $\text{m/s}$ \\
+%        Air density ($\rho_a$) & 1.22 & $\text{kg/m}^3$ \\
+%        Coefficient of drag ($C_D$) & 0.5 & - \\
+%        Pole natural frequency ($f_n$) & 1 & $\text{Hz}$ \\
+%        Pole damping ratio ($\zeta$) & 0.002 & $\text{Hz}$ \\
+%        Effective mass ($m$) & 5 & $\text{kg}$ \\
+%        Effective area ($A_e$) & 0.09 & $\text{m}^2$ \\
+%        \hline
+%    \end{tabular}
+%    \label{tab:Pole_simulation_parametes}
+%\end{table}
+
+\begin{table}[t]
+    \centering
+    \caption{Systems parameters}
+    \begin{tabular}{|l|c|c|}
+        \hline
+        \textbf{Parameter} & \textbf{Value} & \textbf{Unit} \\
+        \hline
+        RF chains per axis ($N_{rf}$) & 5 & \\
+        Antennas per subarray ($N_{\text{ant}}$) & 5 & \\
+        Total antenna Aperture & 30.48 & cm\\
+        Samples per RF chain per estimation & 5 & \\
+        DOA estimation rate & 80 & $\unit{\hertz}$ \\
+        ADC sampling rate & 2 & $\unit{\giga\hertz}$ \\
+        EKF initial angle ($\theta_0$) & 0 & $\unit{\degree}$ \\
+        EKF initial angular velocity ($\dot{\theta}_0$) & 0 & $\unit{\degree\per\second}$ \\
+        EKF initial angular frequency ($\omega_0$) & 8 & $\unit{\radian\per\second}$ \\
+        EKF initial covariance ($\mathbf{P}_{0,0}$) & $\mathrm{diag}(20, 20, 2)$ & \\
+        EKF measurement variance ($\sigma_r^2$) & $0.5$ & deg$^2$ \\
+        EKF process noise ($\mathbf{Q}$) & $0.01 \mathbf{I}$ & \\
+        SNR & $2$ & $\unit{\deci\bel}$ \\
+        DOA grid resolution & $0.1$ & $\unit{\degree}$ \\
+        \hline
+    \end{tabular}
+    \label{tab:systems_parameters}
+\end{table}
+
+The number of time samples used for the covariance matrix estimation determines the observation window of each H-MUSIC iteration. Under low-SNR conditions, increasing the number of samples is essential to reduce the variance of the sample covariance estimate. In the suggested system, residual estimation noise is further mitigated by the EKF through temporal filtering, which enables the use of a moderate number of samples rather than excessively long observation windows. The DOA estimation rate defines how often H-MUSIC is executed. Based on \eqref{eq:Pole_Frequency_responses} and the parameters in Table~\ref{tab:Pole_simulation_parametes}, the pole sway dynamics are dominated by low-frequency oscillations in the range of approximately $1$--$3~\si{\hertz}$. The selected update rate, therefore, over-samples the mechanical motion, ensuring accurate tracking and stable EKF linearization.
+
+The total number of antennas was selected to represent a one-foot antenna aperture with half-wavelength element spacing at a carrier frequency of $\SI{90}{\giga\hertz}$ ($\approx180\times180$ antenna elements). Under this configuration, the maximum tolerable beam misalignment, as shown in Fig.~\ref{fig:theta_max_per_ant_num}, is approximately $\ang{0.31}$, placing the system in a highly sensitive regime where accurate beam tracking is essential. Based on the RF-chain sweep in Fig.~\ref{fig:rf_chains_sweep}, $N_\text{rf}=5$ RF chains are used, each connected to $N_\text{ant}=5$ antennas.
+
+The ADC sampling rate was set to $\SI{2}{\giga\hertz}$ to support the wide bandwidths typically employed in E-band backhaul systems, consistent with commercial deployments such as \cite{eband_elink10000,RTN_380AX}.
+
+The EKF parameters were selected based on the expected pole sway dynamics. The initial angular frequency was chosen within the range of dominant low-frequency oscillations, while the initial angle and angular velocity were set to zero. Any mismatch in these initial conditions is rapidly corrected by the EKF during the tracking process. The measurement noise variance $\sigma_r^2$ was tuned empirically (see Figs.~\ref{fig:angles_res_sweep}--\ref{fig:R_freq_MSE}) to prevent the filter from over-weighting the noisy H-MUSIC measurements under low-SNR conditions. The process noise covariance was chosen to be small but non-zero, modeling unobserved disturbances such as wind gusts and slow variations in the pole’s oscillation frequency while preserving the quasi-sinusoidal motion assumption. In practical deployments, EKF parameters may require fine-tuning to match the specific pole resonance characteristics and environmental conditions.
+
+Regarding the SNR, the simulations were performed at a low SNR of $\SI{2}{\deci\bel}$ per antenna element to demonstrate that the system can provide good results even under low signal-quality conditions. We assume a constant SNR, since with accurate beam tracking, the link between the transmitter and receiver remains stable and the effect of misalignment on the SNR is negligible.
+
+Finally, the DOA grid resolution limits the raw angular accuracy of the H-MUSIC algorithm. While finer grids improve estimation precision, they also incur increased computational complexity. The selected grid resolution represents a tradeoff between accuracy and complexity and was chosen based on simulation results.
+
+% absolute DOA error probability with and without the EKF (single realization)
+In order to test the improvement in the angle tracking estimation, a single realization of $\SI{11}{\second}$ was simulated, and the probability of the absolute DOA estimation error per scan is presented in Fig. \ref{fig:long_time_sim} (the first second, in which the EKF locks, is left out). With a DOA estimation rate of $\SI{200}{\hertz}$ and $5$ samples per RF chain, the link outage probability after the EKF influence was reduced from about $14\%$ to approximately $0\%$ on both the along wind and the cross wind axes. A statistical evaluation over multiple realizations is presented in Figs.~\ref{fig:angles_res_sweep}--\ref{fig:R_freq_MSE}.
+
+\begin{figure}[t]
+    \captionsetup[subfigure]{labelfont={sf,bf},textfont={sf}}
+    \centering
+    \includegraphics[width=\columnwidth]{updated_figures/fig16_legend.eps}\\[2pt]
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{updated_figures/fig16a_error_hist_along.eps}
+        \caption{}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{updated_figures/fig16b_error_hist_cross.eps}
+        \caption{}
+    \end{subfigure}
+    \caption{Probability of the absolute DOA estimation error per scan with and without EKF in a single realization, for (a) along wind and (b) cross wind. The area to the right of $\Delta\theta_{\max}$ is the link outage probability.}
+    \label{fig:long_time_sim}
+\end{figure}
+
+% Complexity\ time over H-MUSIC scans
+Fig. \ref{fig:multiplication_complexity} presents another simulation which examined the number of multiplications performed in each H-MUSIC scan. The EKF reduces total computation time for two main reasons. First, without the EKF, the estimations are limited to the discrete angle grid, while the EKF enables obtaining estimates between those angles. As a result, a coarser H-MUSIC grid is sufficient, reducing the number of matrix multiplications required. Second, the EKF estimates the variance of the predictions and allows H-MUSIC to be fed adaptively with fewer candidate angles, further reducing computational load.
+% \begin{figure}[t]
+%     \centering
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{Complexity/NumberOfMultiplications_d1.eps}
+%         \caption{}
+%         \label{fig:mult_d1}
+%     \end{subfigure}
+%     \hfill
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{Complexity/NumberOfMultiplications_d2.eps}
+%         \caption{}
+%         \label{fig:mult_d2}
+%     \end{subfigure}
+%     \caption{Estimated number of multiplications performed in each H-MUSIC scan with and without EKF, for (a) along wind $L_d$ and (b) cross wind $L_c$. The without-EKF case corresponds to a full scan with the same angular resolution and serves as an upper bound.}
+%     \label{fig:multiplication_complexity}
+% \end{figure}
+
+% ---------------- Fig. 8 ----------------
+% the legend in (a) applies to both panels
+\begin{figure}[t]
+    \captionsetup[subfigure]{labelfont={sf,bf},textfont={sf}}
+    \centering
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{updated_figures/fig08a_mult_along.eps}
+        \caption{}
+        \label{fig:mult_d1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{updated_figures/fig08b_mult_cross.eps}
+        \caption{}
+        \label{fig:mult_d2}
+    \end{subfigure}
+    \caption{Estimated number of multiplications performed in each H-MUSIC scan with and without EKF, for (a) along wind $L_d$ and (b) cross wind $L_c$. The without-EKF case corresponds to a full scan with the same angular resolution and serves as an upper bound.}
+    \label{fig:multiplication_complexity}
+\end{figure}
+
+
+% Angels resolution sweep
+Another test examines system behavior under different H-MUSIC grid resolutions, as shown in Fig. \ref{fig:angles_res_sweep}. The EKF improvement can be especially seen in Fig. \ref{fig:low_angle_resolution_0.8} where the estimated location over time is presented using a coarse grid resolution of $\Delta\theta = 0.8^\circ$. In the simulation, the EKF reduces the RMSE by around $75\%$ for coarse grids. Such a behavior is maintained as long as the grid is fine enough to enable the EKF to estimate the parameters of the motion model correctly.
+
+% \begin{figure}[t]
+%     \includegraphics[width=0.8\linewidth]{pictures_for_finale_artical/angle_search_resolution_dim_1.eps}
+%     \caption{Along-wind DOA RMSE as a function of the H-MUSIC grid resolution $\Delta\theta$ with and without EKF.}
+%     \label{fig:angles_res_sweep}
+% \end{figure}
+
+% ---------------- Fig. 9 ----------------
+% optional caption ending (also Figs. 11-13, 15): "Dashed: H-MUSIC without EKF
+% (WO EKF); solid: with EKF for measurement-noise variance $\sigma_r^2$."
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{updated_figures/fig09_rmse_vs_grid.eps}
+    \caption{Along-wind DOA RMSE as a function of the H-MUSIC grid resolution $\Delta\theta$ with and without EKF.}
+    \label{fig:angles_res_sweep}
+\end{figure}
+
+% DROR - the graph starts from 1 and not from 0, shift the axis
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{updated_figures/fig10_doa_coarse_grid.eps}
+    \caption{Demonstration of estimated cross-wind DOA over time with a coarse grid resolution of $\Delta\theta = 0.8^\circ$ with and without EKF.}
+    \label{fig:low_angle_resolution_0.8}
+\end{figure}
+
+% DROR - change (deg) to ^\circ (Angles mark)
+
+% Samples for R calc sweep
+In Fig. \ref{fig:NumberOfSamplesCreatingR_D1} and Fig. \ref{fig:NumberOfSamplesCreatingR_D2}, the presented simulation results are obtained by using different numbers of samples for the covariance matrix estimation. The results show that for all tested numbers of samples, from 1 to 20 per RF chain, the EKF improves the RMSE compared to using H-MUSIC alone. The improvement is largest when only a few samples are available and the H-MUSIC estimates are noisiest.
+% \begin{figure}[t]
+%     \captionsetup[subfigure]{labelfont={sf,bf},textfont={sf}}
+%     \centering
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[height=3.5cm]{pictures_for_finale_artical/number_of_samples_for_creating_R_dim_1.eps}
+%         \caption{}
+%         \label{fig:NumberOfSamplesCreatingR_D1}
+%     \end{subfigure}
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[height=3.5cm]{pictures_for_finale_artical/number_of_samples_for_creating_R_dim_2.eps}
+%         \caption{}
+%         \label{fig:NumberOfSamplesCreatingR_D2}
+%     \end{subfigure}
+%     \caption{RMSE as a function of the number of samples per RF chain used to estimate $\hat{\mathbf{R}}$ in (a) along wind and (b) cross wind.}
+%     \label{fig:NumberOfSamplesForR_vs_MSE}
+% \end{figure}
+
+% ---------------- Fig. 11 ----------------
+\begin{figure}[t]
+    \captionsetup[subfigure]{labelfont={sf,bf},textfont={sf}}
+    \centering
+    \includegraphics[width=\columnwidth]{updated_figures/fig11_legend.eps}\\[2pt]
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{updated_figures/fig11a_rmse_vs_samples_along.eps}
+        \caption{}
+        \label{fig:NumberOfSamplesCreatingR_D1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{updated_figures/fig11b_rmse_vs_samples_cross.eps}
+        \caption{}
+        \label{fig:NumberOfSamplesCreatingR_D2}
+    \end{subfigure}
+    \caption{RMSE as a function of the number of samples per RF chain used to estimate $\hat{\mathbf{R}}$ in (a) along wind and (b) cross wind.}
+    \label{fig:NumberOfSamplesForR_vs_MSE}
+\end{figure}
+
+% Ant number sweep
+Since adding RF chains raises a tradeoff between DOA accuracy and hardware and calculation complexity, a simulation of DOA using different numbers of RF chains was performed with the same number of antennas (24-25 antennas for each side of the "L"). As shown in Fig. \ref{fig:rf_chains_sweep}, the RMSE changes little with the number of RF chains, about $0.45^\circ$ for H-MUSIC alone and about $0.08^\circ$ with the EKF, since the same $24$--$25$ weighted antenna outputs are collected in each scan. Hence, 5 RF chains were chosen as a tradeoff for our system.
+% \begin{figure}[t]
+%     \centering
+%     \includegraphics[width=0.8\linewidth]{pictures_for_finale_artical/number_of_subarrays_dim_1.eps}
+%     \caption{RMSE as a function of the number of RF chains.}
+%     \label{fig:rf_chains_sweep}
+% \end{figure}
+
+
+% ---------------- Fig. 12 ----------------
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{updated_figures/fig12_rmse_vs_rf_chains.eps}
+    \caption{RMSE as a function of the number of RF chains.}
+    \label{fig:rf_chains_sweep}
+\end{figure}
+
+
+In Fig.~\ref{fig:R_freq_MSE}, the effect of the DOA estimation rate on estimation accuracy is examined. The DOA estimation rate is chosen to be significantly higher than the dominant frequencies of the pole sway dynamics, ensuring oversampling of the mechanical motion. As the estimation rate increases, estimation accuracy improves due to more frequent DOA and EKF updates. The results also indicate that proper tuning of the EKF measurement noise covariance is required to fully benefit from higher update rates.
+
+% \begin{figure}[t]
+%     \centering
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{pictures_for_finale_artical/R_update_frequency_dim_1.eps}
+%         \caption{}
+%         \label{fig:R_freq_d1}
+%     \end{subfigure}
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{pictures_for_finale_artical/R_update_frequency_dim_2.eps}
+%         \caption{}
+%         \label{fig:R_freq_d2}
+%     \end{subfigure}
+%     \caption{RMSE as a function of the DOA estimation rate for (a) along wind and (b) cross wind.}
+%     \label{fig:R_freq_MSE}
+% \end{figure}
+
+% ---------------- Fig. 13 ----------------
+\begin{figure}[t]
+    \captionsetup[subfigure]{labelfont={sf,bf},textfont={sf}}
+    \centering
+    \includegraphics[width=\columnwidth]{updated_figures/fig13_legend.png}\\[2pt]
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{updated_figures/fig13a_rmse_vs_rate_along.eps}
+        \caption{}
+        \label{fig:R_freq_d1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{updated_figures/fig13b_rmse_vs_rate_cross.eps}
+        \caption{}
+        \label{fig:R_freq_d2}
+    \end{subfigure}
+    \caption{RMSE as a function of the DOA estimation rate for (a) along wind and (b) cross wind.}
+    \label{fig:R_freq_MSE}
+\end{figure}
+
+
+
+% Beyond quantifying estimation error, another parameter that was reviewed is the link outage probability. This was evaluated using Monte Carlo simulations, where a link outage was declared whenever the instantaneous angular misalignment exceeded the threshold defined in \eqref{eq:theta_max}. The results in Fig.~\ref{fig:wind_speed_link_outage_swap} show a clear gap between the proposed method with EKF (W) and the baseline H-MUSIC (WO), with no harm to coherence time shown in Fig.~\ref{fig:Complete_Time_Analysis}. The EKF-based approach maintains a link outage probability below $10^{-6}$ under moderate wind conditions, meeting the reliability requirements of IEEE 802.11ay systems, while the WO configuration fails to do so even at lower wind speeds. The simulations were performed with an angular resolution of $\Delta\theta={0.1}^\circ$, $1000$ snapshots for covariance estimation, and DOA estimation rate of $500~\si{\hertz}$. For each wind speed, $10^{7}$ realizations were used to ensure reliable statistics.
+% It can be observed that as wind speed increases, both methods degrade due to larger pole displacements. However, the EKF remains significantly more robust
+% Importantly, as shown in Fig.~\ref{fig:Complete_Time_Analysis}, these gains are achieved within the system’s computational limits. Even with a naive sequential implementation, the processing time remains well below the coherence time, confirming the practical feasibility of the approach.
+
+Beyond estimation accuracy, the link outage probability was evaluated as a function of the DOA estimation rate using Monte Carlo simulations, where a link outage was declared whenever the instantaneous angular misalignment exceeded the threshold defined in~\eqref{eq:theta_max}. For this sweep, the remaining parameters follow Table~\ref{tab:systems_parameters}, and each point was estimated from $5$~s of simulated pole sway. Fig.~\ref{fig:R_freq_link_outage_swap} shows that the outage probability decreases as the DOA estimation rate increases. Hence, the estimation rate can be selected according to the required availability: at the nominal rate of $80$~Hz, the EKF substantially reduces the RMSE relative to H-MUSIC alone (Fig.~\ref{fig:R_freq_MSE}), while higher rates are required to achieve stricter availability targets, particularly for the cross-wind axis, which exhibits larger angular excursions.
+
+% ---------------- Fig. 14 ----------------
+\begin{figure}[t]
+    \captionsetup[subfigure]{labelfont={sf,bf},textfont={sf}}
+    \centering
+    \includegraphics[width=\columnwidth]{updated_figures/fig14_legend.png}\\[2pt]
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{updated_figures/fig14a_outage_vs_rate_along.eps}
+        \caption{}
+        \label{fig:LinkOutageAlongR_freq}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{updated_figures/fig14b_outage_vs_rate_cross.eps}
+        \caption{}
+        \label{fig:LinkOutageCrossR_freq}
+    \end{subfigure}
+    \caption{Link outage probability as a function of the DOA estimation rate with and without EKF for (a) along wind and (b) cross wind.}
+    \label{fig:R_freq_link_outage_swap}
+\end{figure}
+
+
+% \begin{figure}[t]
+%     \centering
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{LinkOutage/R_update_frequency_dim0_0.3_d1.eps}
+%         \caption{}
+%         \label{fig:LinkOutageAlongR_freq}
+%     \end{subfigure}
+%     \begin{subfigure}[b]{0.48\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{LinkOutage/R_update_frequency_dim1_0.3_d2.eps}
+%         \caption{}
+%         \label{fig:LinkOutageCrossR_freq}
+%     \end{subfigure}
+%     \caption{Link outage probability as a function of the DOA estimation rate with and without EKF for (a) along wind and (b) cross wind.}
+%     \label{fig:R_freq_link_outage_swap}
+% \end{figure}
+
+
+
+% ==========
+% Conclusion
+% ==========
+
+%\section{Conclusion}
+%1. Problem innovation
+
+%a. swaying pole problem for sub-THz band (E-band)
+%b.the problem creates link outage since we get misalignment due to the sway.
+
+%2. relate to previous works
+%a. used parabolic antenna with mechanical systems for stabilization.
+%b. widening the beam in expanse of power.
+%c. use the existing protocols such as 802.11ay - with beam refinement.
+%d. DEEP solution.
+%d. why its not good.
+
+%3. solution (what is needed to be solved)
+%a. assuming initial alignment / link establishment for the model.
+%b. using hybrid array
+%c. using HMUSIC
+%d. EKF.
+
+%4. cite meaningful results.
+%a. cite what is the coherence time
+%b. how the solution is relevt to this time constraint
+%c. how we stand in the "five nines" 99.999\%
+
+% ==========
+% Conclusion
+% ==========
+
+\section{Conclusion} \label{sec:conclusion}
+% In this work, a solution for the wireless backhaul communication problem under pole sway conditions at $90$ GHz (E-band) was investigated. In this frequency range, the short wavelength allows for a significant increase in antenna density, enabling the generation of extremely narrow beams with widths of only fractions of a degree. Under these conditions, any mechanical displacement of the pole is liable to significantly degrade the SNR and may even lead to a complete link outage.
+
+% Existing solutions to this problem have primarily focused on the use of motion sensors to facilitate beam steering correction. However, such approaches require additional external hardware. Other solutions based on neural networks are, in our view, insufficiently efficient as they necessitate extensive retraining to adapt to the specific environmental conditions of each antenna site. We also noted approaches that broaden the beam width to ensure connectivity, but these inherently degrade the SNR. In this work, we presented a solution that overcomes these challenges; it requires no external hardware easily calibrated to varying environmental conditions, and keeps a narrow beam constantly.
+
+% The solution proposed in this work leverages the existing antenna array used for routine communication by allocating a subset of antennas for Direction-of-Arrival (DOA) estimation via the H-MUSIC algorithm. To stabilize the estimation results, an Extended Kalman Filter (EKF) is employed. By utilizing the Kalman filter, we demonstrate that the computational complexity of H-MUSIC can be significantly reduced by narrowing the angular search space to regions defined by the filter's predicted state and variance.
+
+% The solution proposed in this work leverages the hybrid antenna array architecture, which is highly suitable for large-scale systems with numerous elements. Assuming initial link establishment and alignment, our method focuses on tracking and maintaining connectivity by allocating a subset of antennas for Direction-of-Arrival (DOA) estimation via the H-MUSIC algorithm. To stabilize the estimation results, an Extended Kalman Filter (EKF) is utilized. We demonstrate that by employing the Kalman filter, the computational complexity of the H-MUSIC algorithm is significantly reduced, as the angular search space is narrowed to specific regions defined by the filter's predicted state and variance.
+
+% The feasibility of the proposed solution was demonstrated through several simulations. First, we showed that the algorithm is implementable in terms of computational complexity using commercially available components, even with a naive sequential implementation; further performance gains are achievable through external accelerators and parallel execution. Additionally, our results indicate that the proposed method reduces the Root Mean Square Error (RMSE) of the angular estimation by tens of percent. Finally, we demonstrated that through proper parameter selection, the solution satisfies the requirements of the IEEE 802.11ay standard, achieving a link outage probability of less than $10^{-6}$.
+
+In this work, wind-induced pole sway in mmWave backhaul links at $90$~GHz was investigated. At this frequency, large arrays produce beams with widths of only fractions of a degree, so even small displacements of the mounting pole can severely degrade the link and lead to outage.
+
+Existing mitigation approaches either rely on mechanical compensation, which suffers from response latency and complex installation; broaden the beam at the expense of antenna gain; rely on standardized discrete beam sweeping, which incurs signaling overhead that interrupts data transmission; or employ data-driven models that require site-specific training. In contrast, the proposed solution operates at the physical layer, requires no additional hardware or moving parts, and maintains a narrow beam throughout operation.
+
+The proposed method exploits the hybrid array architecture by allocating a small L-shaped subarray for DOA estimation via the H-MUSIC algorithm. The estimates are fed to an EKF with an adaptive oscillator motion model, which jointly tracks the misalignment angle and the dominant sway frequency. The EKF serves three purposes: it improves the estimation accuracy, it predicts the DOA between consecutive measurements so that the beam is continuously steered, thereby relaxing the required estimation rate, and it narrows the H-MUSIC search window according to the predicted state and its variance, thereby reducing the computational load.
+
+The simulation results show that the EKF reduces the RMSE of the angular estimation by approximately $77$--$82\%$ compared with H-MUSIC alone, depending on the sway axis. The processing time of a single estimate is on the order of $\SI{0.1}{\milli\second}$ on a single FPGA complex multiplier, well below the beam coherence time. Moreover, according to the simulations, the EKF reduces the link outage probability from about $14\%$ with H-MUSIC alone to a negligible, approximately zero level (less than $0.1\%$ at estimation rates of $150$~Hz and above, for $\sigma_r^2=0.5$), and the outage can be decreased further by increasing the estimation rate.
+
+% ==========
+% References
+% ==========
+
+\bibliographystyle{IEEEtran}
+\bibliography{ArticleBib}
+
+\end{document}

@@ -1,0 +1,31 @@
+{
+ "name": "fig12_rmse_vs_rf_chains",
+ "size": "single",
+ "xlabel": "Number of RF chains $N_{\\mathrm{rf}}$",
+ "ylabel": "RMSE ($^\\circ$)",
+ "xscale": "linear",
+ "yscale": "linear",
+ "xlim": [
+  1,
+  6
+ ],
+ "ylim": [
+  0,
+  1.2
+ ],
+ "legend": {
+  "show": true,
+  "ncol": 1,
+  "prefer": [
+   "northeast"
+  ]
+ },
+ "xticks": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "name": "fig11a_rmse_vs_samples_along",
+ "size": "panel",
+ "xlabel": "Samples per RF chain",
+ "ylabel": "RMSE ($^\\circ$)",
+ "xscale": "linear",
+ "yscale": "log",
+ "xlim": [
+  30,
+  80
+ ],
+ "ylim": [
+  0.1,
+  10
+ ],
+ "legend": {
+  "show": "outside",
+  "ncol": 4,
+  "prefer": [
+   "southwest",
+   "northeast"
+  ]
+ },
+ "yticks": [
+  0.1,
+  0.2,
+  0.5,
+  1,
+  2,
+  5,
+  10
+ ],
+ "xticks": [
+  30,
+  40,
+  50,
+  60,
+  70,
+  80
+ ]
+}

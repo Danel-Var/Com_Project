@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fig 3: pole sway in time and top view (one trial, 50 s) -->
+<parameters>
+    <communication>
+        <rf_freq>90e9</rf_freq>                      <!-- carrier [Hz]; sets theta_max (the DOA itself only sees d / lambda) -->
+        <light_speed>3e8</light_speed>               <!-- [m/s] -->
+        <bandwidth>200e6</bandwidth>                 <!-- signal bandwidth [Hz] -->
+    </communication>
+
+    <array>
+        <sample_freq>2e9</sample_freq>               <!-- ADC rate [Hz] -->
+        <fir_taps>101</fir_taps>                     <!-- baseband filter length -->
+        <dist_between_ant_in_wavelengths>0.5</dist_between_ant_in_wavelengths>
+        <phase_shifter_bits>8</phase_shifter_bits>
+        <ant_per_sub_array>5</ant_per_sub_array>
+        <num_rf>5</num_rf>                           <!-- number of subarrays / RF chains -->
+        <total_antennas>25</total_antennas>          <!-- kept fixed when sweeping num_rf -->
+        <random_phase_en>true</random_phase_en>      <!-- false: DFT weights, taken in steps -->
+    </array>
+
+    <simulation>
+        <number_of_dimensions>2</number_of_dimensions>   <!-- theta_d and theta_c -->
+        <duration_time>50</duration_time>                 <!-- [s] -->
+        <samples_for_R_calc>5</samples_for_R_calc>      <!-- samples per time frame -->
+        <R_creating_freq>80</R_creating_freq>            <!-- scans per second [Hz] -->
+        <angle_res>0.1</angle_res>                       <!-- scan grid step [deg] -->
+        <fixed_grid_start>-5</fixed_grid_start>          <!-- [deg] -->
+        <fixed_grid_stop>5</fixed_grid_stop>             <!-- [deg], excluded -->
+        <snr_db>2</snr_db>
+        <signal_count>1</signal_count>
+        <number_of_repeats>1</number_of_repeats>         <!-- per sweep point, RMSE is the median -->
+    </simulation>
+
+    <pole>
+        <average_wind_speed>13</average_wind_speed>  <!-- [m/s] -->
+        <swing_amplitude_factor>1</swing_amplitude_factor>
+        <seed>0</seed>
+        <synthesis_time>200</synthesis_time>      <!-- [s] sway synthesized this long, first duration_time kept -->
+        <link_distance>50</link_distance>           <!-- D [m] -->
+        <height>10</height>                          <!-- [m] -->
+        <mass>5</mass>                               <!-- pole + antenna [kg] -->
+        <diameter>0.5</diameter>                     <!-- [m] -->
+        <air_density>1.22</air_density>              <!-- [kg/m^3] -->
+        <drag_coefficient>0.5</drag_coefficient>
+        <effective_area>0.09</effective_area>        <!-- [m^2] -->
+        <natural_freq>1</natural_freq>               <!-- [Hz] -->
+        <damping_ratio>0.002</damping_ratio>
+        <terrain_roughness>2</terrain_roughness>     <!-- z0 [m] -->
+        <vortex_parameter>0.2</vortex_parameter>     <!-- Strouhal number -->
+    </pole>
+
+    <kalman>
+        <apply_adaptive_kalman>true</apply_adaptive_kalman>  <!-- false: EKF runs offline on the fixed grid estimates -->
+        <measurement_vars>0.5</measurement_vars>
+        <init_state>0, 0, 8</init_state>                  <!-- theta [deg], theta_dot [deg/s], omega [rad/s] -->
+        <init_var>20, 20, 2</init_var>
+        <process_var>0.01, 0.01, 0.01</process_var>
+        <sigma_max>45</sigma_max>                            <!-- cap of the Kalman grid half width / 2 [deg] -->
+        <valid_angle_limit>91</valid_angle_limit>            <!-- measurements outside +-limit are skipped -->
+    </kalman>
+
+    <link_outage>
+        <aperture>0.3048</aperture>                          <!-- full array side length D [m] (1 ft), theta_max = 90 lambda / (pi D) -->
+    </link_outage>
+
+    <timing>
+        <multiplication_time>2.21e-9</multiplication_time>   <!-- FPGA [s] -->
+        <sample_time>1e-9</sample_time>                      <!-- [s] -->
+        <phase_shifter_update_time>500e-9</phase_shifter_update_time>
+        <coherence_time>0.05</coherence_time>                <!-- [s] -->
+    </timing>
+
+    <error_histogram>
+        <skip_time>1</skip_time>                             <!-- [s] left out while the EKF locks -->
+        <bins>30</bins>
+    </error_histogram>
+
+    <sweep>
+        <!-- name: samples_for_R_calc / R_creating_freq / angle_res / snr_db / num_rf / average_wind_speed -->
+        <name>snr_db</name>
+        <samples_for_R_calc>59, 60, 62, 63, 65, 70</samples_for_R_calc>
+        <R_creating_freq>50, 75, 100, 125, 150</R_creating_freq>
+        <angle_res>0.1, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2</angle_res>
+        <snr_db>2</snr_db>
+        <num_rf>5, 4, 3, 2, 1</num_rf>
+        <average_wind_speed>1, 5, 8, 10, 13, 16, 20, 50</average_wind_speed>
+    </sweep>
+
+    <plots>
+        <plot_the_pole>false</plot_the_pole>                 <!-- per trial -->
+        <plot_the_simulation>false</plot_the_simulation>     <!-- per trial -->
+        <plot_error_histogram>false</plot_error_histogram>   <!-- per trial: |error| probability, WO / W EKF -->
+        <plot_complexity>false</plot_complexity>             <!-- per trial: multiplications and time vs coherence time -->
+        <plot_the_rmse_vs_x>false</plot_the_rmse_vs_x>
+        <plot_the_link_outage>false</plot_the_link_outage>
+        <plot_position>false</plot_position>
+        <plot_position_variance>false</plot_position_variance>
+        <plot_velocity>false</plot_velocity>
+        <plot_velocity_variance>false</plot_velocity_variance>
+        <plot_omega>false</plot_omega>
+        <plot_omega_variance>false</plot_omega_variance>
+    </plots>
+</parameters>

@@ -1,0 +1,34 @@
+{
+ "name": "fig03c_sway_top",
+ "size": "panel",
+ "xlabel": "$L_d$ (cm)",
+ "ylabel": "$L_c$ (cm)",
+ "xscale": "linear",
+ "yscale": "linear",
+ "xlim": [
+  -60,
+  60
+ ],
+ "ylim": [
+  -60,
+  60
+ ],
+ "legend": {
+  "show": false
+ },
+ "xticks": [
+  -60,
+  -30,
+  0,
+  30,
+  60
+ ],
+ "yticks": [
+  -60,
+  -30,
+  0,
+  30,
+  60
+ ],
+ "equal": true
+}

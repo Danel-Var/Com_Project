@@ -1,0 +1,37 @@
+{
+ "name": "fig14b_outage_vs_rate_cross",
+ "size": "panel",
+ "xlabel": "DOA estimation rate (Hz)",
+ "ylabel": "Outage probability",
+ "xscale": "linear",
+ "yscale": "log",
+ "xlim": [
+  50,
+  200
+ ],
+ "ylim": [
+  0.0001,
+  1
+ ],
+ "legend": {
+  "show": false,
+  "ncol": 1,
+  "prefer": [
+   "southwest",
+   "south"
+  ]
+ },
+ "yticks": [
+  0.0001,
+  0.001,
+  0.01,
+  0.1,
+  1
+ ],
+ "xticks": [
+  50,
+  100,
+  150,
+  200
+ ]
+}

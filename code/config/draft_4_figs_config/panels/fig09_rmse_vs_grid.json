@@ -1,0 +1,39 @@
+{
+ "name": "fig09_rmse_vs_grid",
+ "size": "single",
+ "xlabel": "H-MUSIC grid resolution $\\Delta\\theta$ ($^\\circ$)",
+ "ylabel": "RMSE ($^\\circ$)",
+ "xscale": "linear",
+ "yscale": "log",
+ "xlim": [
+  0.1,
+  1.2
+ ],
+ "ylim": [
+  0.08,
+  1
+ ],
+ "legend": {
+  "show": true,
+  "ncol": 1,
+  "prefer": [
+   "northwest",
+   "north"
+  ]
+ },
+ "xticks": [
+  0.1,
+  0.2,
+  0.4,
+  0.6,
+  0.8,
+  1.0,
+  1.2
+ ],
+ "yticks": [
+  0.1,
+  0.2,
+  0.5,
+  1
+ ]
+}

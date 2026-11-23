@@ -1,0 +1,22 @@
+{
+ "name": "fig07a_doa_cross",
+ "size": "panel",
+ "xlabel": "Time (s)",
+ "ylabel": "$\\theta_c$ ($^\\circ$)",
+ "xscale": "linear",
+ "yscale": "linear",
+ "xlim": [
+  1,
+  4
+ ],
+ "xticks": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "legend": {
+  "show": "outside",
+  "ncol": 4
+ }
+}

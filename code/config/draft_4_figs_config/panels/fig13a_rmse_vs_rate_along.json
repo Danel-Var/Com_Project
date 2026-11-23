@@ -1,0 +1,36 @@
+{
+ "name": "fig13a_rmse_vs_rate_along",
+ "size": "panel",
+ "xlabel": "DOA estimation rate (Hz)",
+ "ylabel": "RMSE ($^\\circ$)",
+ "xscale": "linear",
+ "yscale": "linear",
+ "xlim": [
+  50,
+  170
+ ],
+ "ylim": [
+  0,
+  0.8
+ ],
+ "legend": {
+  "show": true,
+  "ncol": 1,
+  "prefer": [
+   "northeast",
+   "north"
+  ]
+ },
+ "yticks": [
+  0,
+  0.2,
+  0.4,
+  0.6,
+  0.8
+ ],
+ "xticks": [
+  50,
+  100,
+  150
+ ]
+}

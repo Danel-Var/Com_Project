@@ -1,0 +1,52 @@
+{
+ "name": "fig06a_time_along",
+ "size": "panel",
+ "xlabel": "Scan index",
+ "ylabel": "Scan time (ms)",
+ "xscale": "log",
+ "yscale": "log",
+ "xlim": [
+  1,
+  1000
+ ],
+ "ylim": [
+  0.1,
+  20
+ ],
+ "legend": {
+  "show": "outside",
+  "ncol": 3,
+  "prefer": [
+   "north",
+   "northeast"
+  ]
+ },
+ "textlabel": {
+  "x": 900,
+  "y": 8.3,
+  "s": "Coherence time",
+  "ha": "right",
+  "va": "top"
+ },
+ "xticks": [
+  1,
+  10,
+  100,
+  1000
+ ],
+ "yticks": [
+  0.1,
+  1,
+  10
+ ],
+ "legend_extra": [
+  {
+   "role": "w_generic",
+   "label": "W EKF"
+  },
+  {
+   "role": "wo_generic",
+   "label": "WO EKF"
+  }
+ ]
+}

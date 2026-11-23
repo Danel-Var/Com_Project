@@ -1,0 +1,31 @@
+{
+ "name": "fig05_coherence_time",
+ "size": "single",
+ "xlabel": "Average wind speed (m/s)",
+ "ylabel": "Cross-wind coherence time (s)",
+ "xscale": "linear",
+ "yscale": "log",
+ "xlim": [
+  5,
+  30
+ ],
+ "ylim": [
+  0.008,
+  0.5
+ ],
+ "legend": {
+  "show": true,
+  "ncol": 1,
+  "prefer": [
+   "northeast"
+  ]
+ },
+ "yticks": [
+  0.01,
+  0.02,
+  0.05,
+  0.1,
+  0.2,
+  0.5
+ ]
+}

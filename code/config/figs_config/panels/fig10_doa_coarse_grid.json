@@ -1,0 +1,40 @@
+{
+ "name": "fig10_doa_coarse_grid",
+ "size": "single",
+ "xlabel": "Time (s)",
+ "ylabel": "$\\theta_c$ ($^\\circ$)",
+ "xscale": "linear",
+ "yscale": "linear",
+ "xlim": [
+  1,
+  4
+ ],
+ "xticks": [
+  1,
+  1.5,
+  2,
+  2.5,
+  3,
+  3.5,
+  4
+ ],
+ "legend": {
+  "show": true,
+  "ncol": 2,
+  "prefer": [
+   "north",
+   "northeast"
+  ]
+ },
+ "ylim": [
+  -2,
+  2
+ ],
+ "yticks": [
+  -2,
+  -1,
+  0,
+  1,
+  2
+ ]
+}

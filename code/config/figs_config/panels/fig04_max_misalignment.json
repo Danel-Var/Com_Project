@@ -1,0 +1,26 @@
+{
+ "name": "fig04_max_misalignment",
+ "size": "single",
+ "xlabel": "Aperture $D$ (m)",
+ "ylabel": "$\\Delta\\theta_{\\max}$ ($^\\circ$)",
+ "xscale": "linear",
+ "yscale": "log",
+ "xlim": [
+  0.05,
+  0.4
+ ],
+ "ylim": [
+  0.2,
+  2.5
+ ],
+ "legend": {
+  "show": false
+ },
+ "yticks": [
+  0.2,
+  0.3,
+  0.5,
+  1,
+  2
+ ]
+}

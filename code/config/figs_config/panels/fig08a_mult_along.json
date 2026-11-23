@@ -1,0 +1,39 @@
+{
+ "name": "fig08a_mult_along",
+ "size": "panel",
+ "xlabel": "Scan index",
+ "ylabel": "Multiplications",
+ "yexponent": 5,
+ "xscale": "log",
+ "yscale": "linear",
+ "xlim": [
+  1,
+  1000
+ ],
+ "ylim": [
+  0,
+  250000
+ ],
+ "legend": {
+  "show": true,
+  "ncol": 1,
+  "prefer": [
+   "east",
+   "northeast"
+  ]
+ },
+ "xticks": [
+  1,
+  10,
+  100,
+  1000
+ ],
+ "yticks": [
+  0,
+  50000,
+  100000,
+  150000,
+  200000,
+  250000
+ ]
+}

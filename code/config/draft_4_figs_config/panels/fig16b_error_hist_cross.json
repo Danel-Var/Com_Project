@@ -1,0 +1,11 @@
+{
+ "name": "fig16b_error_hist_cross",
+ "size": "panel",
+ "xlabel": "Absolute error ($^\\circ$)",
+ "ylabel": "Probability",
+ "xscale": "linear",
+ "yscale": "linear",
+ "legend": {
+  "show": false
+ }
+}

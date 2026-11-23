@@ -1,0 +1,39 @@
+{
+ "name": "fig13b_rmse_vs_rate_cross",
+ "size": "panel",
+ "xlabel": "DOA estimation rate (Hz)",
+ "ylabel": "RMSE ($^\\circ$)",
+ "xscale": "linear",
+ "yscale": "linear",
+ "xlim": [
+  50,
+  210
+ ],
+ "ylim": [
+  0,
+  0.5
+ ],
+ "legend": {
+  "show": false,
+  "ncol": 1,
+  "prefer": [
+   "southwest",
+   "south",
+   "northeast"
+  ]
+ },
+ "yticks": [
+  0,
+  0.1,
+  0.2,
+  0.3,
+  0.4,
+  0.5
+ ],
+ "xticks": [
+  50,
+  100,
+  150,
+  200
+ ]
+}

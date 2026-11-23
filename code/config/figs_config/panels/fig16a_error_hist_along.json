@@ -1,0 +1,23 @@
+{
+ "name": "fig16a_error_hist_along",
+ "size": "panel",
+ "xlabel": "Absolute error ($^\\circ$)",
+ "ylabel": "Probability",
+ "xscale": "linear",
+ "yscale": "linear",
+ "legend": {
+  "show": "outside",
+  "ncol": 3
+ },
+ "xlim": [
+  0,
+  0.8
+ ],
+ "xticks": [
+  0,
+  0.2,
+  0.4,
+  0.6,
+  0.8
+ ]
+}

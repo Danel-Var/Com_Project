@@ -1,0 +1,36 @@
+{
+ "name": "fig06b_time_cross",
+ "size": "panel",
+ "xlabel": "Scan index",
+ "ylabel": "Scan time (ms)",
+ "xscale": "log",
+ "yscale": "log",
+ "xlim": [
+  1,
+  1000
+ ],
+ "ylim": [
+  0.03,
+  100
+ ],
+ "legend": {
+  "show": false,
+  "ncol": 1,
+  "prefer": [
+   "north",
+   "northeast"
+  ]
+ },
+ "xticks": [
+  1,
+  10,
+  100,
+  1000
+ ],
+ "yticks": [
+  0.1,
+  1,
+  10,
+  100
+ ]
+}

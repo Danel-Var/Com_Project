@@ -1,0 +1,34 @@
+{
+ "name": "fig03b_sway_Lc",
+ "size": "panel",
+ "xlabel": "Time (s)",
+ "ylabel": "$L_c$ (cm)",
+ "xscale": "linear",
+ "yscale": "linear",
+ "xlim": [
+  0,
+  50
+ ],
+ "ylim": [
+  -60,
+  60
+ ],
+ "legend": {
+  "show": false
+ },
+ "yticks": [
+  -60,
+  -30,
+  0,
+  30,
+  60
+ ],
+ "xticks": [
+  0,
+  10,
+  20,
+  30,
+  40,
+  50
+ ]
+}

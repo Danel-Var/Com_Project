@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fig 4: maximum tolerated misalignment vs aperture -->
+<parameters>
+    <run>
+        <run_coherence_vs_wind_speed>false</run_coherence_vs_wind_speed>
+        <run_theta_max_vs_aperture>true</run_theta_max_vs_aperture>
+        <plot_results>false</plot_results>                         <!-- matplotlib plots (paper figures are drawn by MATLAB instead) -->
+    </run>
+
+    <array>
+        <carrier_freq>90e9</carrier_freq>                <!-- [Hz] -->
+        <light_speed>3e8</light_speed>                   <!-- [m/s] -->
+        <array_lengths>0.10, 0.20, 0.30</array_lengths>  <!-- aperture D [m]; half wavelength spacing -> 2D/lambda ants per axis -->
+    </array>
+
+    <coherence_vs_wind_speed>
+        <wind_speed_start>1</wind_speed_start>           <!-- [m/s] -->
+        <wind_speed_stop>30</wind_speed_stop>            <!-- [m/s], included -->
+        <wind_speed_count>15</wind_speed_count>
+        <duration_time>2</duration_time>                 <!-- [s] -->
+        <sample_rate>1000</sample_rate>                  <!-- [Hz] -->
+        <number_of_repeats>500</number_of_repeats>
+        <smoothing_window>5</smoothing_window>           <!-- moving average over wind speeds -->
+        <plot_theta_d>false</plot_theta_d>
+        <plot_theta_c>true</plot_theta_c>
+    </coherence_vs_wind_speed>
+
+    <theta_max_vs_aperture>
+        <aperture_start>0.05</aperture_start>            <!-- [m] -->
+        <aperture_stop>0.4</aperture_stop>               <!-- [m], included -->
+        <aperture_count>15</aperture_count>
+    </theta_max_vs_aperture>
+
+    <pole>
+        <link_distance>100</link_distance>            <!-- D [m] -->
+        <height>10</height>                          <!-- [m] -->
+        <mass>5</mass>                               <!-- pole + antenna [kg] -->
+        <diameter>0.5</diameter>                     <!-- [m] -->
+        <air_density>1.22</air_density>              <!-- [kg/m^3] -->
+        <drag_coefficient>0.5</drag_coefficient>
+        <effective_area>0.09</effective_area>        <!-- [m^2] -->
+        <natural_freq>1</natural_freq>               <!-- [Hz] -->
+        <damping_ratio>0.002</damping_ratio>
+        <terrain_roughness>2</terrain_roughness>     <!-- z0 [m] -->
+        <vortex_parameter>0.2</vortex_parameter>     <!-- Strouhal number -->
+    </pole>
+</parameters>

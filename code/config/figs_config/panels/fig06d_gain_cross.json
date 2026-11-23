@@ -1,0 +1,30 @@
+{
+ "name": "fig06d_gain_cross",
+ "size": "panel",
+ "xlabel": "Scan index",
+ "ylabel": "Time improvement (ms)",
+ "xscale": "log",
+ "yscale": "linear",
+ "xlim": [
+  1,
+  1000
+ ],
+ "ylim": [
+  0,
+  0.5
+ ],
+ "legend": {
+  "show": false,
+  "ncol": 1,
+  "prefer": [
+   "east",
+   "southeast"
+  ]
+ },
+ "xticks": [
+  1,
+  10,
+  100,
+  1000
+ ]
+}
