@@ -87,7 +87,7 @@ if strcmp(mode, 'inside') && ~isempty(legTxt)
     hLeg = legend_handles(ax, legRoles, st);
     lg = legend(ax, hLeg, legTxt, 'Interpreter', st.interp, 'FontSize', st.fontLeg, ...
         'NumColumns', field_or(L, 'ncol', 1), 'Box', 'on', 'EdgeColor', st.legEdge, ...
-        'LineWidth', 0.4, 'Color', 'w', 'AutoUpdate', 'off');
+        'LineWidth', 0.4, 'Color', 'w', 'TextColor', 'k', 'AutoUpdate', 'off');
     lg.ItemTokenSize = st.legToken;
 end
 
@@ -151,7 +151,7 @@ hold(ax, 'on');
 h = legend_handles(ax, roles, st);
 lg = legend(ax, h, txt, 'Interpreter', st.interp, 'FontSize', st.fontLeg, ...
     'Orientation', 'horizontal', 'NumColumns', field_or(L, 'ncol', numel(txt)), ...
-    'Box', 'on', 'EdgeColor', st.legEdge, 'LineWidth', 0.4, 'Color', 'w', 'AutoUpdate', 'off');
+    'Box', 'on', 'EdgeColor', st.legEdge, 'LineWidth', 0.4, 'Color', 'w', 'TextColor', 'k', 'AutoUpdate', 'off');
 lg.ItemTokenSize = st.legTokenStrip;
 drawnow; lg.Units = 'inches'; lp = lg.Position;
 H = lp(4) + 0.03;                                     % the strip is just the legend

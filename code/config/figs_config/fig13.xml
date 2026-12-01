@@ -51,7 +51,7 @@
 
     <kalman>
         <apply_adaptive_kalman>true</apply_adaptive_kalman>  <!-- false: EKF runs offline on the fixed grid estimates -->
-        <measurement_vars>0.2, 0.5, 1</measurement_vars>
+        <measurement_vars>1</measurement_vars>
         <init_state>0, 0, 8</init_state>                  <!-- theta [deg], theta_dot [deg/s], omega [rad/s] -->
         <init_var>20, 20, 2</init_var>
         <process_var>0.01, 0.01, 0.01</process_var>
