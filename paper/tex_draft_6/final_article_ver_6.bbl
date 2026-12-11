@@ -124,7 +124,7 @@ S.-F. Chuang, W.-R. Wu, and Y.-T. Liu, ``High-resolution aoa estimation for
 
 \bibitem{becker2024kalman}
 A.~Becker, \emph{Kalman filter from the ground up}.\hskip 1em plus 0.5em minus
-  0.4em\relax Kalmanfilter. net, 2024.
+  0.4em\relax KalmanFilter.net, 2024.
 
 \bibitem{la1995conditions}
 B.~F. La~Scala, R.~R. Bitmead, and M.~R. James, ``Conditions for stability of
@@ -193,13 +193,13 @@ J.~W. Demmel, \emph{Applied numerical linear algebra}.\hskip 1em plus 0.5em
 
 \bibitem{eband_elink10000}
 \BIBentryALTinterwordspacing
-L.~E-Band~Communications. E-link 10000 mm-wave system. [Online]. Available:
+{E-Band Communications, LLC}. E-link 10000 mm-wave system. [Online]. Available:
   \url{https://e-band.com/products/e-link-10000/}
 \BIBentrySTDinterwordspacing
 
 \bibitem{RTN_380AX}
 \BIBentryALTinterwordspacing
-HUAWEI. Rtn 380ax microwave transmission device. [Online]. Available:
+{Huawei}. Rtn 380ax microwave transmission device. [Online]. Available:
   \url{https://carrier.huawei.com/en/products/wireless-network/microwave/e-band/rtn380ax}
 \BIBentrySTDinterwordspacing
 
