@@ -499,7 +499,7 @@ Accordingly, we define the beam coherence time as the mean duration during which
 
 % Explaining H-Music
 \subsection{H-MUSIC}
-H-MUSIC is a subspace-based adaptation of the MUSIC algorithm tailored for hybrid antenna arrays \cite{7097001}. It was selected to provide high-resolution DOA estimates within hybrid architectures. A primary drawback of H-MUSIC is its computational complexity, arising from the eigen-decomposition of the signal covariance matrix and the subsequent spatial grid search. However, by incorporating an EKF, the frequency of required DOA estimations is significantly reduced. As detailed later in this work, this integration effectively mitigates the algorithm's computational overhead while maintaining tracking performance. While digital arrays provide access to all the signals received from each element, hybrid arrays provide partial access to the received information due to analog summing of each subarray output.
+H-MUSIC is a subspace-based adaptation of the MUSIC algorithm tailored for hybrid antenna arrays \cite{7097001}. It was selected to provide high-resolution DOA estimates within hybrid architectures. While digital arrays provide access to all the signals received from each element, hybrid arrays provide partial access to the received information due to analog summing of each subarray output.
 
 % Denote the rows of $\mathbf{W}_{\text{sampling}}$ as $\mathbf{w}_i\in \mathbb{C}^N $, the output of each RF chain is obtained as an element of the vector $\mathbf{Z}_{r}$ who corresponds to a projection of $\mathbf{X}{(t)}$ over the weights vector $\mathbf{w}_i$:
 % \begin{equation}
@@ -596,7 +596,7 @@ proposed in~\cite{la1996design} was utilized as shown in ~\eqref{eq:state_vector
     \label{eq:frequency_update}
 \end{equation}
 
-Equations~\eqref{eq:angle_update}–\eqref{eq:frequency_update} describe the time evolution of the state vector, where each predicted state at time \(n\) is calculated from the previous state at \(n-1\).Equations~\eqref{eq:angle_update} and~\eqref{eq:angle_velocity_update} are obtained by discretizing~\eqref{eq:pendulum_model} with a forward-Euler step. This first-order approximation is accurate when $\omega \Delta t \ll 1$; for the dominant sway frequencies of approximately $1$~Hz and the nominal DOA estimation rate of $80$~Hz, $\omega \Delta t \approx 0.08$.
+Equations~\eqref{eq:angle_update}–\eqref{eq:frequency_update} describe the time evolution of the state vector, where each predicted state at time \(n\) is calculated from the previous state at \(n-1\). Equations~\eqref{eq:angle_update} and~\eqref{eq:angle_velocity_update} are obtained by discretizing~\eqref{eq:pendulum_model} with a forward-Euler step. This first-order approximation is accurate when $\omega \Delta t \ll 1$; for the dominant sway frequencies of approximately $1$~Hz and the nominal DOA estimation rate of $80$~Hz, $\omega \Delta t \approx 0.08$.
 Equation~\eqref{eq:frequency_update} does not predict variations in the angular frequency. Instead, in~\eqref{eq:StateUpdate}, which will be shown later, the angular frequency is recursively updated according to the measured angle through the dynamics of the filter.
 \subsubsection{Non linearity}
 For linear systems, the dynamics can be expressed compactly in matrix form. A good analogy is expressing the next state using a weighted sum, much like linear regression, of the current state parameters. However, in the case of non-linear systems, various techniques must be employed to handle the inherent non-linearities. In this work, we adopt analytical linearization, which is equivalent to a first-order Taylor series expansion of the nonlinear model around the current state estimate, following the approach presented in \cite{becker2024kalman}.
@@ -891,14 +891,14 @@ To assess the performance of the proposed method, the algorithm was tested over 
 
 \begin{table}[t]
     \centering
-    \caption{Systems parameters}
+    \caption{System parameters}
     \begin{tabular}{|l|c|c|}
         \hline
         \textbf{Parameter} & \textbf{Value} & \textbf{Unit} \\
         \hline
         RF chains per axis ($N_{rf}$) & 5 & \\
         Antennas per subarray ($N_{\text{ant}}$) & 5 & \\
-        Total antenna Aperture & 30.48 & cm\\
+        Total antenna aperture & 30.48 & cm\\
         Samples per RF chain per estimation & 5 & \\
         DOA estimation rate & 80 & $\unit{\hertz}$ \\
         ADC sampling rate & 2 & $\unit{\giga\hertz}$ \\
@@ -921,9 +921,9 @@ The total number of antennas was selected to represent a one-foot antenna apertu
 
 The ADC sampling rate was set to $\SI{2}{\giga\hertz}$ to support the wide bandwidths typically employed in E-band backhaul systems, consistent with commercial deployments such as \cite{eband_elink10000,RTN_380AX}.
 
-The EKF parameters were selected based on the expected pole sway dynamics. The initial angular frequency was chosen within the range of dominant low-frequency oscillations, while the initial angle and angular velocity were set to zero. Any mismatch in these initial conditions is rapidly corrected by the EKF during the tracking process. The measurement noise variance $\sigma_r^2$ was tuned empirically, see Figs.~\ref{fig:angles_res_sweep}, to prevent the filter from over-weighting the noisy H-MUSIC measurements under low-SNR conditions. for the rest of the simulation the vaule $\sigma_r = 1$ was chosen due to rubost estimation over low resolustion on the H-music grid. The process noise covariance was chosen to be small but non-zero, modeling unobserved disturbances such as wind gusts and slow variations in the pole’s oscillation frequency while preserving the quasi-sinusoidal motion assumption. In practical deployments, EKF parameters may require fine-tuning to match the specific pole resonance characteristics and environmental conditions.
+The EKF parameters were selected based on the expected pole sway dynamics. The initial angular frequency was chosen within the range of dominant low-frequency oscillations, while the initial angle and angular velocity were set to zero. Any mismatch in these initial conditions is rapidly corrected by the EKF during the tracking process. The measurement noise variance $\sigma_r^2$ was tuned empirically, see Fig.~\ref{fig:angles_res_sweep}, to prevent the filter from over-weighting the noisy H-MUSIC measurements under low-SNR conditions. For the rest of the simulation, the value $\sigma_r^2 = 1$ was chosen due to robust estimation over low resolution on the H-MUSIC grid. The process noise covariance was chosen to be small but non-zero, modeling unobserved disturbances such as wind gusts and slow variations in the pole’s oscillation frequency while preserving the quasi-sinusoidal motion assumption. In practical deployments, EKF parameters may require fine-tuning to match the specific pole resonance characteristics and environmental conditions.
 
-Regarding the SNR, the simulations were performed at a low SNR of $\SI{2}{\deci\bel}$ per antenna element to demonstrate that the system can provide good results even under low signal-quality conditions.A constant SNR was assumed in the simulations, since the proposed algorithm operates over a locked beam, and SNR variations inside the main lobe are negligible. In the case of a link outage, other methods, such as the beam failure recovery (BFR) procedure of 5G NR~\cite{ETSI_TS_138_214_V18_2_0}, the beam refinement protocol (BRP) of IEEE 802.11ay~\cite{chen2019millimeter}, or hierarchical codebook search~\cite{hur2013millimeter}, should be applied for link recovery, after which the proposed tracking resumes.
+Regarding the SNR, the simulations were performed at a low SNR of $\SI{2}{\deci\bel}$ per antenna element to demonstrate robustness under low signal quality. A constant SNR was assumed in the simulations, since the proposed algorithm operates over a locked beam, and SNR variations inside the main lobe are negligible. In the case of a link outage, other methods, such as the beam failure recovery (BFR) procedure of 5G NR~\cite{ETSI_TS_138_214_V18_2_0}, the beam refinement protocol (BRP) of IEEE 802.11ay~\cite{chen2019millimeter}, or hierarchical codebook search~\cite{hur2013millimeter}, should be applied for link recovery, after which the proposed tracking resumes.
 
 Finally, the DOA grid resolution limits the raw angular accuracy of the H-MUSIC algorithm. While finer grids improve estimation precision, they also incur increased computational complexity. The selected grid resolution represents a tradeoff between accuracy and complexity and was chosen based on simulation results.
 
@@ -1067,7 +1067,7 @@ In Fig. \ref{fig:NumberOfSamplesCreatingR_D1} and Fig. \ref{fig:NumberOfSamplesC
 \end{figure}
 
 % Ant number sweep
-Since adding RF chains raises a tradeoff between DOA accuracy and hardware and calculation complexity, a simulation of DOA using different numbers of RF chains was performed with the same number of antennas (24-25 antennas for each side of the "L"). As shown in Fig. \ref{fig:rf_chains_sweep}, the RMSE changes little with the number of RF chains, about $0.45^\circ$ for H-MUSIC alone and about $0.08^\circ$ with the EKF, since the same $24$--$25$ weighted antenna outputs are collected in each scan. Hence, 5 RF chains were chosen as a tradeoff for our system.
+Since adding RF chains raises a tradeoff between DOA accuracy and hardware and calculation complexity, a simulation of DOA using different numbers of RF chains was performed with the same number of antennas (24-25 antennas for each side of the ``L''). As shown in Fig. \ref{fig:rf_chains_sweep}, the RMSE changes little with the number of RF chains, about $0.45^\circ$ for H-MUSIC alone and about $0.08^\circ$ with the EKF, since the same $24$--$25$ weighted antenna outputs are collected in each scan. Hence, 5 RF chains were chosen as a tradeoff for our system.
 % \begin{figure}[t]
 %     \centering
 %     \includegraphics[width=0.8\linewidth]{pictures_for_finale_artical/number_of_subarrays_dim_1.eps}
@@ -1223,7 +1223,7 @@ Beyond estimation accuracy, the link outage probability was evaluated as a funct
 
 In this work, wind-induced pole sway in mmWave backhaul links at $90$~GHz was investigated. At this frequency, large arrays produce beams with widths of only fractions of a degree, so even small displacements of the mounting pole can severely degrade the link and lead to outage.
 
-Existing mitigation approaches either rely on mechanical compensation, which suffers from response latency and complex installation; broaden the beam at the expense of antenna gain; rely on standardized discrete beam sweeping, which incurs signaling overhead that interrupts data transmission; or employ data-driven models that require site-specific training. In contrast, the proposed solution operates at the physical layer, requires no additional hardware or moving parts, and maintains a narrow beam throughout operation.
+Existing approaches (mechanical compensation, beam broadening, discrete beam sweeping, and data-driven models) suffer from latency, reduced gain, signaling overhead, or site-specific training, respectively. In contrast, the proposed solution operates at the physical layer, requires no additional hardware or moving parts, and maintains a narrow beam throughout operation.
 
 The proposed method exploits the hybrid array architecture by allocating a small L-shaped subarray for DOA estimation via the H-MUSIC algorithm. The estimates are fed to an EKF with an adaptive oscillator motion model, which jointly tracks the misalignment angle and the dominant sway frequency. The EKF serves three purposes: it improves the estimation accuracy, it predicts the DOA between consecutive measurements so that the beam is continuously steered, thereby relaxing the required estimation rate, and it narrows the H-MUSIC search window according to the predicted state and its variance, thereby reducing the computational load.
 
